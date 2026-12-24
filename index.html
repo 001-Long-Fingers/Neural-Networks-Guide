@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neural Networks Guide</title>
+<script>document.documentElement.classList.add("js")</script>
+<style>
+:root{
+  --bg:#ffffff;--ink:#111111;--muted:#555a66;--rule:#e3e5ea;--accent:#2b3ea3;--glow:#e0a100;
+  --serif:"Arial Nova Light","Arial Nova",Arial,Helvetica,sans-serif;--head:Arial,Helvetica,sans-serif;--sans:"Arial Nova Light","Arial Nova",Arial,Helvetica,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131418;--ink:#ebe8e0;--muted:#a0a5b3;--rule:#2a2d36;--accent:#9aa5ff;--glow:#f2b630}}
+:root[data-theme="dark"]{--bg:#131418;--ink:#ebe8e0;--muted:#a0a5b3;--rule:#2a2d36;--accent:#9aa5ff;--glow:#f2b630}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--serif)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);border-bottom:1px solid var(--ink)}
+header div{max-width:1040px;margin:0 auto;padding:12px 28px;display:flex;align-items:baseline;justify-content:space-between;gap:10px 24px;flex-wrap:wrap}
+.brand{font:700 1.05rem var(--head);color:var(--ink);text-decoration:none}
+nav{display:flex;gap:18px;flex-wrap:wrap}
+nav a,nav button{font:400 .92rem var(--head);color:var(--ink);text-decoration:none;background:none;border:0;padding:0;cursor:pointer;border-bottom:2px solid transparent}
+nav a:hover,nav button:hover{color:var(--accent)}
+nav a.on{border-bottom-color:var(--accent)}
+main{max-width:820px;margin:0 auto;padding:0 24px 56px}
+[hidden]{display:none!important}
+.title{text-align:center;padding:56px 0 40px}
+
+
+h1{font:700 2rem/1.2 var(--head);letter-spacing:-.01em;margin:0 0 20px}
+.title p{margin:0;font-size:1rem;line-height:1.9}
+.abs{max-width:58ch;margin:26px auto 0!important;font-size:.95rem!important;line-height:1.75!important;color:var(--muted)}.abs b{color:var(--ink);font-family:var(--head);font-weight:600}
+hr{border:0;border-top:1px solid var(--ink);margin:0 0 32px}
+h2{font:700 1.35rem/1.25 var(--head);letter-spacing:-.005em;margin:36px 0 10px}
+h3{font:700 1.05rem var(--head);margin:22px 0 6px}
+p{margin:0 0 13px;font-size:.98rem;line-height:1.7}
+.lead{color:var(--muted)}
+.parts{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin:14px 0 8px}
+.parts h3{margin:0 0 4px}
+.parts p{color:var(--muted);margin:0 0 6px}
+.parts ul,.also{margin:0;padding-left:1.4em;font-size:1rem;line-height:1.9}
+.also{line-height:1.7}.also li{margin-bottom:6px}
+.fig{margin:18px 0}
+.row{display:grid;grid-template-columns:100px 1fr 44px;gap:10px;align-items:center;font:.8rem var(--mono);margin:2px 0}
+.row.fixed{color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select{font:.8rem var(--mono);background:var(--bg);color:var(--ink);border:1px solid var(--rule);padding:3px 6px}
+svg.plot{width:100%;max-width:420px;height:auto;display:block;margin-top:8px}
+.curve{stroke:var(--accent);fill:none;stroke-width:2.4}
+.axis{stroke:var(--rule);stroke-width:1.2}
+.dot{fill:var(--glow);stroke:var(--ink);stroke-width:1.4}
+.res{display:flex;align-items:baseline;gap:14px;margin-top:6px;font:.8rem var(--mono);color:var(--muted);flex-wrap:wrap}
+.res b{font:700 1.3rem var(--serif);color:var(--ink);min-width:80px}
+figcaption{font:.8rem/1.5 var(--sans);color:var(--muted);margin-top:8px}
+figcaption b{color:var(--ink)}
+.meter{height:6px;background:var(--rule);max-width:300px;margin:6px 0}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+#pc{font:.8rem var(--sans);color:var(--muted)}
+ul.t{list-style:none;margin:0;padding:0}
+ul.t li{border-top:1px solid var(--rule)}
+ul.t label{display:flex;gap:12px;padding:8px 0;cursor:pointer;line-height:1.55;font-size:.95rem}
+ul.t input{margin-top:5px;width:16px;height:16px;accent-color:var(--accent);flex:none}
+ul.t span{color:var(--muted)}
+ul.t code{font:.72rem var(--mono);color:var(--accent)}
+ol.refs{padding:0;margin:0;list-style:none}
+ol.refs li{padding-left:2em;text-indent:-2em;margin-bottom:12px;font-size:.95rem;line-height:1.7}
+footer{margin-top:56px;border-top:1px solid var(--ink);padding-top:26px}
+.fg{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:28px}
+.fg h3{margin:0 0 6px}
+.fg ul{list-style:none;margin:0;padding:0;font-size:.88rem;line-height:1.9}
+.fg li span{color:var(--muted)}
+.fg a.sm{color:var(--ink);font-weight:700}
+.btn{display:block;width:max-content;max-width:100%;border:1px solid var(--ink);color:var(--ink);text-decoration:none;padding:9px 16px;margin-bottom:12px;font-size:.9rem}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.fine{margin:30px 0 0;padding-top:12px;border-top:1px solid var(--rule);font:.75rem var(--sans);color:var(--muted)}
+@media(max-width:760px){.parts,.fg{grid-template-columns:1fr}.title{padding:36px 0 30px}h1{font-size:1.5rem}.row{grid-template-columns:82px 1fr 40px}header div{padding:10px 18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.ln{display:block}
+.play .ln{animation:rev .75s cubic-bezier(.2,.7,.2,1) both}
+.play .ln:nth-child(2){animation-delay:.18s}
+.play .a1{animation:fade .6s .5s both}.play .a2{animation:fade .6s .6s both}.play .a3{animation:fade .7s .75s both}
+.play hr.draw{transform-origin:0 50%;animation:draw .7s .95s cubic-bezier(.3,.6,.2,1) both}
+
+@keyframes rev{from{clip-path:inset(0 0 100% 0);transform:translateY(.5em);opacity:0}to{clip-path:inset(-10% 0 -10% 0);transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+nav a,.parts li a{background:linear-gradient(var(--accent),var(--accent)) 0 100%/0 2px no-repeat;transition:background-size .25s}
+nav a:hover,nav a.on,.parts li a:hover,.parts li a:focus-visible{background-size:100% 2px}
+.parts li a{color:var(--ink);text-decoration:none}
+.parts p{font-size:.92rem}
+.btn{font-family:var(--head);font-weight:500;transition:background .2s,color .2s,transform .2s}
+.btn:hover{transform:translateX(3px)}
+ul.t input:checked+div{opacity:.5;transition:opacity .2s}
+@supports (animation-timeline:scroll()){header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);animation:prog linear both;animation-timeline:scroll(root)}}
+@keyframes prog{to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.play *{animation:none!important}header::after{display:none}}
+
+#theme{display:inline-flex;align-items:center;gap:8px}
+.trk{width:34px;height:18px;border:1.5px solid var(--ink);border-radius:99px;position:relative;transition:background .25s,border-color .25s}
+.trk i{position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:var(--ink);transition:transform .25s,background .25s}
+#theme[aria-checked=true] .trk{background:var(--accent);border-color:var(--accent)}
+#theme[aria-checked=true] .trk i{transform:translateX(16px);background:var(--bg)}
+.js .tx{opacity:0}
+.js .tx.in{opacity:1;animation:float .85s var(--d,0s) cubic-bezier(.22,.8,.3,1) backwards}
+@keyframes float{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+@media(max-width:760px){h1{font-size:1.6rem}}
+@media(prefers-reduced-motion:reduce){.js .tx,.js .tx.in{opacity:1!important;animation:none!important}}
+
+/* ---- Tutorial article ---- */
+h4{font:700 .98rem var(--head);margin:20px 0 6px}
+[data-view=tutorial] h3{font-size:1.2rem;margin:38px 0 8px}
+[data-view=tutorial] ul:not(.t){margin:0 0 13px;padding-left:1.4em;font-size:.98rem;line-height:1.7}
+[data-view=tutorial] li>p{margin:0 0 6px}
+math{font-size:1.08em;font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math,serif}
+.eq{overflow-x:auto;overflow-y:hidden;margin:12px 0;padding:2px 0;text-align:center}
+.eq math{margin:0 auto}
+.tw{overflow-x:auto;margin:14px 0}
+table.d{border-collapse:collapse;margin:0 auto;font-size:.9rem}
+table.d th,table.d td{border-bottom:1px solid var(--rule);padding:5px 12px;text-align:center;font-variant-numeric:tabular-nums}
+table.d th{border-bottom:1px solid var(--ink);font-family:var(--head)}
+table.d td:first-child{text-align:left}
+/* simulations */
+:root{--res:#c2185b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--res:#ff6fa3}}
+:root[data-theme="dark"]{--res:#ff6fa3}
+.sim{border:1px solid var(--rule);padding:14px 16px;margin:22px 0}
+.sim .row{grid-template-columns:124px 1fr 48px}
+.sim svg.p{max-width:none}
+.sim .axis{stroke:var(--rule)}
+.sres{stroke:var(--res);stroke-width:1.7}.sline{stroke:var(--accent);stroke-width:2.6;fill:none}.sols{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 4}
+.stk{font:10px var(--sans);fill:var(--muted)}
+.star{font:17px var(--sans);fill:var(--glow);stroke:var(--ink);stroke-width:.5}
+.sb{font:.82rem var(--head);background:none;color:var(--ink);border:1px solid var(--ink);padding:5px 12px;cursor:pointer}
+.sb:hover{background:var(--ink);color:var(--bg)}
+.btns{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:10px 0}
+.chk{font:.8rem var(--sans);color:var(--muted);display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:12px 0;font:.74rem var(--mono);color:var(--muted)}
+.stats b{display:block;font:700 1.2rem var(--head);color:var(--ink)}
+.rd{font:.82rem/1.5 var(--sans);color:var(--muted);margin:6px 0 0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lw{position:relative}.lw canvas{width:100%;height:auto;display:block}.lw svg{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.cap2{font:.74rem var(--sans);color:var(--muted)}
+@media(max-width:640px){.g2{grid-template-columns:1fr}}
+
+[data-view=tutorial] pre{font:.82rem/1.55 var(--mono);border:1px solid var(--rule);padding:10px 14px;overflow-x:auto;margin:10px 0 16px}
+[data-view=tutorial] pre code{font:inherit}
+
+[data-view=tools] h3{font-size:1.2rem;margin:38px 0 8px}
+[data-view=tools] ol,[data-view=tools] ul{margin:0 0 13px;padding-left:1.4em;font-size:.98rem;line-height:1.7}
+[data-view=tools] li{margin-bottom:4px}
+.mxr{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;margin:12px 0}
+.mxr>div{text-align:center}.mc{font:.72rem var(--sans);color:var(--muted);margin-bottom:3px}
+.op{font:1.1rem var(--sans);color:var(--muted)}
+table.mx{border-collapse:separate;border-spacing:0;margin:0 auto;border-left:2px solid var(--ink);border-right:2px solid var(--ink);font:.8rem var(--mono)}
+table.mx td{padding:1px 8px;text-align:right;border:0}
+</style>
+</head>
+<body>
+<header><div>
+  <a class="brand" href="#home">Neural Networks Guide</a>
+  <nav id="nav"><a href="#home" data-v="home">Home</a><a href="#tutorial" data-v="tutorial">Tutorial</a><a href="#source" data-v="source">Source</a><a href="#tools" data-v="tools">Tools</a>
+  <button id="theme" role="switch" aria-checked="false" aria-label="Dark theme"><span class="tl">Theme</span><span class="trk"><i></i></span></button></nav>
+</div></header>
+
+<main>
+<section data-view="home" class="play">
+  <div class="title">
+    
+    <h1><span class="ln">Neural Networks:</span><span class="ln">A Step-by-Step Learning Guide</span></h1>
+    <p class="a1">Aniket Dinda</p>
+    <p class="a2">An open guide from linear regression to transformers</p>
+    <p class="abs a3"><b>Abstract.</b> This guide follows the path a learner takes: first a straight line and a loss, then a single neuron, then layers that learn through backpropagation, and finally the architectures used today. Each topic pairs a short explanation with an experiment you can run.</p>
+  </div>
+  <hr class="draw">
+
+  <h2>Overview</h2>
+  <h3>Neural Networks Guide</h3>
+  <p>Neural Networks Guide is an educational and computational resource for understanding neural networks from first principles. It bridges the gap between mathematical theory and practical implementation, taking you from the fundamentals of machine learning to modern deep learning architectures.</p>
+  <p>The guide starts with the foundations: linear regression, loss functions, activation functions and gradient descent. It then builds up to artificial neurons, multilayer networks, forward propagation, backpropagation and optimization. Along the way it covers the main architectures: Convolutional Neural Networks (CNNs), Recurrent Neural Networks (RNNs), Long Short-Term Memory networks (LSTMs) and Transformers.</p>
+  <p>Instead of treating neural networks as black boxes, the guide explains the mathematics behind each learning algorithm, implements the core mechanisms from scratch, and studies their behaviour through computational experiments and visualizations.</p>
+  <p>The repository also collects research papers and reference material, connecting each foundational concept to the research that shaped it.</p>
+
+  <h3>Learning Philosophy</h3>
+  <p>The central idea is to understand not only <i>how</i> neural networks work, but also <i>why</i> they work the way they do. Mathematical derivations, algorithmic implementations, experiments and research literature are treated as complementary parts of one learning process.</p>
+  <p>The project is meant to grow into a complete resource for students and independent learners interested in the mathematical and computational principles behind machine learning and deep learning.</p>
+
+  <h2>Structure of the Guide</h2>
+  <p class="lead">Three parts, read in order. Each part builds on the one before it.</p>
+  <div class="parts">
+    <div><h3>1. Foundations</h3><p>How a model learns from data.</p><ul><li><a href="#tutorial">Linear regression</a></li><li><a href="#tutorial">Loss functions</a></li><li><a href="#tutorial">Gradient descent</a></li></ul></div>
+    <div><h3>2. Neural networks</h3><p>From one neuron to a trained network.</p><ul><li><a href="#tutorial">Artificial neurons</a></li><li><a href="#tutorial">Activation functions</a></li><li><a href="#tutorial">Forward propagation</a></li><li><a href="#tutorial">Backpropagation</a></li></ul></div>
+    <div><h3>3. Architectures</h3><p>The designs used in practice.</p><ul><li><a href="#tutorial">MLP</a></li><li><a href="#tutorial">CNN</a></li><li><a href="#tutorial">RNN</a></li><li><a href="#tutorial">LSTM</a></li><li><a href="#tutorial">Transformers</a></li></ul></div>
+  </div>
+
+  <h2>Alongside every part</h2>
+  <ul class="also">
+    <li><b>Experiments:</b> small scripts that change one thing at a time so you can see the effect.</li>
+    <li><b>Notebooks:</b> runnable walkthroughs from one neuron to a full network.</li>
+    <li><b>Papers:</b> the original research behind each idea, listed under Source.</li>
+  </ul>
+
+  <footer>
+    <div class="fg">
+      <div>
+        <h3>Repository</h3>
+        <p><a href="#" id="repo">Repository link</a></p>
+        <p>Enjoying the guide? Check out the repository and give it a star to support the project.</p>
+      </div>
+      <div>
+        <h3>Sitemap</h3>
+        <ul>
+          <li><a class="sm" href="#home">Home</a> <span>Overview and structure</span></li>
+          <li><a class="sm" href="#tutorial">Tutorial</a> <span>The step-by-step path</span></li>
+          <li><a class="sm" href="#source">Source</a> <span>Papers and books</span></li>
+          <li><a class="sm" href="#tools">Tools</a> <span>Interactive playground</span></li>
+        </ul>
+      </div>
+      <div>
+        <a class="btn" href="#tutorial">Start the tutorial</a>
+        <a class="btn" href="#source">Browse the sources</a>
+      </div>
+    </div>
+    <p class="fine">© 2026 Aniket Dinda. An open learning guide to neural networks.</p>
+  </footer>
+</section>
+
+<section data-view="tutorial" hidden>
+  <h2>Tutorial</h2>
+  <p class="lead">Part 1 of the guide: linear regression from scratch. Building the intuition and the mathematics, one idea at a time.</p>
+<p><strong>Note for reading this tutorial</strong></p>
+<p>Each section adds exactly one idea, and each idea arrives in three forms: a picture or an everyday intuition, the equation that captures it, and a small calculation you can check by hand. We use the same five data points from start to finish, so every number you see is one you can reproduce with a pencil.</p>
+<p>By the end you will have derived the best-fit line two different ways (with calculus, and by gradient descent), met the matrix form that scales to many inputs, understood why “least squares” is a natural choice, and seen that a linear regression model is already a one-neuron neural network.</p>
+<h3 id="the-problem-learning-a-rule-from-examples">1. The problem: learning a rule from examples</h3>
+<p>Suppose we have collected examples, each consisting of something we can measure (the <strong>input</strong>, written <math display="inline"><mi>x</mi></math>) and something we would like to predict (the <strong>target</strong>, written <math display="inline"><mi>y</mi></math>). A dataset of <math display="inline"><mi>n</mi></math> examples is a list of pairs <math display="inline"><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>y</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><msub><mi>y</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mi>…</mi><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>n</mi></msub><mo>,</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math>. The subscript <math display="inline"><mi>i</mi></math> labels the example, so <math display="inline"><msub><mi>x</mi><mi>i</mi></msub></math> is the input of the <math display="inline"><mi>i</mi></math>-th example.</p>
+<p>The goal is a rule that takes a <em>new</em> input and returns a good guess for its target. Writing the rule as a function <math display="inline"><mi>f</mi></math>, the guess is <math display="inline"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math>. The little hat on <math display="inline"><mover><mi>y</mi><mo accent="true">̂</mo></mover></math> always means “predicted”; the plain <math display="inline"><mi>y</mi></math> is what really happened.</p>
+<p>Every machine-learning method, from the humble line in this tutorial to a network with billions of parameters, makes three decisions:</p>
+<ul>
+<li><p><strong>The model:</strong> what family of rules <math display="inline"><mi>f</mi></math> are we willing to consider?</p></li>
+<li><p><strong>The loss:</strong> how do we score a rule, so that “better” has a number attached?</p></li>
+<li><p><strong>The optimiser:</strong> how do we search the family for the rule with the best score?</p></li>
+</ul>
+<h3 id="a-tiny-dataset-to-think-with">2. A tiny dataset to think with</h3>
+<p>Five students recorded the hours they studied (<math display="inline"><mi>x</mi></math>) and their mark on a quiz out of 10 (<math display="inline"><mi>y</mi></math>). The numbers are illustrative, chosen so the arithmetic stays friendly.</p>
+<div class="tw"><table class="d">
+<thead>
+<tr class="header">
+<th><strong>Student</strong> <math display="inline"><mi>i</mi></math></th>
+<th><strong>Hours studied</strong> <math display="inline"><msub><mi>x</mi><mi>i</mi></msub></math></th>
+<th><strong>Mark</strong> <math display="inline"><msub><mi>y</mi><mi>i</mi></msub></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>1</td>
+<td>2.2</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>2</td>
+<td>2.8</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>3</td>
+<td>4.5</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>4</td>
+<td>3.7</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>5</td>
+<td>5.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>More study tends to go with higher marks, but not perfectly: student 4 studied longer than student 3 and scored less. Real data always has this scatter, and any honest model must cope with it.</p>
+<p>Two summary numbers will keep reappearing. The <strong>mean</strong> of a list is its balance point:</p>
+<p><div class="eq"><math display="block"><mrow><mover><mi>x</mi><mo accent="true">¯</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>5</mn></mrow><mn>5</mn></mfrac><mo>=</mo><mn>3</mn><mo>,</mo><mspace width="1.0em"></mspace><mover><mi>y</mi><mo accent="true">¯</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>18.7</mn><mn>5</mn></mfrac><mo>=</mo><mn>3.74</mn></mrow></math></div></p>
+<p>Here <math display="inline"><mrow><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><mrow></mrow></mrow></math> (the capital Greek sigma) is shorthand for “add up the terms for <math display="inline"><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow></math> up to <math display="inline"><mrow><mi>i</mi><mo>=</mo><mi>n</mi></mrow></math>”.</p>
+<h3 id="step-one-the-model-is-a-straight-line">3. Step one: the model is a straight line</h3>
+<p>Begin with the humblest predictor imaginable: ignore <math display="inline"><mi>x</mi></math> and always guess the same number <math display="inline"><mi>b</mi></math>. The best such guess turns out to be the mean <math display="inline"><mover><mi>y</mi><mo accent="true">¯</mo></mover></math>, which makes sense, since it is the balance point of the targets.</p>
+<p>That ignores useful information. Study hours <em>do</em> seem to matter, so let the prediction move with <math display="inline"><mi>x</mi></math>. The simplest way to do that is to let it rise or fall at a constant rate:</p>
+<p><div class="eq"><math display="block"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>w</mi><mspace width="0.167em"></mspace><mi>x</mi><mo>+</mo><mi>b</mi></mrow></math></div></p>
+<p>The two numbers <math display="inline"><mi>w</mi></math> and <math display="inline"><mi>b</mi></math> are the <strong>parameters</strong> of the model, the dials that learning will set:</p>
+<ul>
+<li><p>The <strong>weight</strong> (or slope) <math display="inline"><mi>w</mi></math> says how much the prediction changes when <math display="inline"><mi>x</mi></math> grows by one unit. If <math display="inline"><mrow><mi>w</mi><mo>=</mo><mn>0.75</mn></mrow></math>, one extra hour of study adds 0.75 marks to the prediction.</p></li>
+<li><p>The <strong>bias</strong> (or intercept) <math display="inline"><mi>b</mi></math> is the prediction when <math display="inline"><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow></math>. It slides the whole line up or down without changing its tilt.</p></li>
+</ul>
+<p>Every pair <math display="inline"><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></math> is a different line, so the model is really a <em>family</em> of candidate rules, and learning means choosing one member of the family. For the <math display="inline"><mi>i</mi></math>-th example the model predicts <math display="inline"><mrow><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo>=</mo><mi>w</mi><mspace width="0.167em"></mspace><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi></mrow></math>.</p>
+<h4 id="more-than-one-input">More than one input</h4>
+<p>Real problems have several inputs: hours studied, hours slept, number of practice papers, and so on. Give each input its own weight and add them up:</p>
+<p><div class="eq"><math display="block"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>w</mi><mi>d</mi></msub><msub><mi>x</mi><mi>d</mi></msub><mo>+</mo><mi>b</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mrow><msub><mi>w</mi><mi>j</mi></msub><msub><mi>x</mi><mi>j</mi></msub></mrow><mo>+</mo><mi>b</mi></mrow></math></div></p>
+<p>This sum of “weight times input” plus a bias is called a <strong>dot product</strong> plus a bias, and it is the exact computation performed by a single artificial neuron. We return to that in Section 11.</p>
+<h3 id="step-two-measuring-how-wrong-a-line-is">4. Step two: measuring how wrong a line is</h3>
+<p>To compare candidate lines we need a score. Start with the most natural quantity, the gap between what happened and what the line predicted. This gap is the <strong>residual</strong>:</p>
+<p><div class="eq"><math display="block"><mrow><msub><mi>e</mi><mi>i</mi></msub><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub></mrow></math></div></p>
+<p>A positive residual means the line guessed too low; a negative one means too high. Graphically, residuals are the vertical segments between each point and the line (the pink segments in Simulation 1).</p>
+<figure class="fig sim" data-sim="1">
+  <svg class="p" data-k="s1p" viewBox="0 0 480 310" role="img" aria-label="Hours studied against marks, with an adjustable line and residual segments"></svg>
+  <div class="row"><span>slope w</span><input data-k="s1w" type="range" min="-2" max="3" step="0.01" value="0"><span data-k="s1wv"></span></div>
+  <div class="row"><span>intercept b</span><input data-k="s1b" type="range" min="-2" max="8" step="0.01" value="0"><span data-k="s1bv"></span></div>
+  <div class="row"><span>student 5 mark</span><input data-k="s1y" type="range" min="0" max="10" step="0.1" value="5.5"><span data-k="s1yv"></span></div>
+  <div class="btns"><button class="sb" data-k="s1m">Mean line</button><button class="sb" data-k="s1o">Best fit</button><button class="sb" data-k="s1r">Reset</button><label class="chk"><input type="checkbox" data-k="s1c"> show the best-fit line</label></div>
+  <div class="stats"><div><b data-k="s1mse">–</b>MSE</div><div><b data-k="s1sse">–</b>SSE</div><div><b data-k="s1r2">–</b>R²</div><div><b data-k="s1best">–</b>lowest possible MSE</div></div>
+  <p class="rd" data-k="s1t"></p>
+  <figcaption><b>Simulation 1: Best fit line.</b> Interactive. Drag the sliders to place your own line; the pink segments are the residuals. Try “Mean line” and “Best fit”, then change student 5’s mark to see how one point moves the best line (Exercise 1).</figcaption>
+</figure>
+<p>How should we combine the five residuals into one score? Simply adding them fails, because positive and negative errors cancel. A terrible line that overshoots one student by 3 marks and undershoots another by 3 would score a perfect zero. We need each error to count as a positive amount. Two classic choices are <math display="inline"><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>e</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow></math> (the absolute error) and <math display="inline"><msubsup><mi>e</mi><mi>i</mi><mn>2</mn></msubsup></math> (the squared error). Least squares uses the square, for four reasons:</p>
+<ul>
+<li><p>It is positive, so errors cannot cancel.</p></li>
+<li><p>It punishes a big miss far more than a small one (an error of 2 costs four times an error of 1), which matches the feeling that large mistakes are worse.</p></li>
+<li><p>It is smooth everywhere, so calculus works cleanly. The absolute value has a kink at zero.</p></li>
+<li><p>It corresponds to a natural assumption about noise, shown in Section 9.</p></li>
+</ul>
+<p>Averaging the squared residuals over all examples gives the <strong>mean squared error</strong>, our <strong>loss function</strong>:</p>
+<p><div class="eq"><math display="block"><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>w</mi><mspace width="0.167em"></mspace><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></math></div></p>
+<p>Notice what this equation does: it takes any choice of the two dials <math display="inline"><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></math> and returns a single number saying how badly that line fits. Learning has become an optimisation problem: <strong>find the</strong> <math display="inline"><mi>w</mi></math> and <math display="inline"><mi>b</mi></math> that make <math display="inline"><mi>L</mi></math> as small as possible.</p>
+<p>Three candidate lines on our data show how the loss ranks them:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 49%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><strong>Candidate line</strong></th>
+<th><div class="eq"><math display="block"><mi>w</mi></math></div></th>
+<th><div class="eq"><math display="block"><mi>b</mi></math></div></th>
+<th><strong>Loss</strong> <math display="inline"><mi>L</mi></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Always guess 0</td>
+<td>0</td>
+<td>0</td>
+<td>15.374</td>
+</tr>
+<tr class="even">
+<td>Always guess the mean</td>
+<td>0</td>
+<td>3.74</td>
+<td>1.386</td>
+</tr>
+<tr class="odd">
+<td>A tilted line (found in Section 5)</td>
+<td>0.75</td>
+<td>1.49</td>
+<td>0.261</td>
+</tr>
+</tbody>
+</table>
+<h4 id="the-loss-as-a-landscape">The loss as a landscape</h4>
+<p>Picture a map in which the east-west direction is <math display="inline"><mi>w</mi></math> and the north-south direction is <math display="inline"><mi>b</mi></math>. Above each location, imagine the height <math display="inline"><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math>. Because <math display="inline"><mi>L</mi></math> is built from squares, this surface is a smooth <strong>bowl</strong> with a single lowest point. The best line sits at the bottom of the bowl. Simulation 2 (left) shows the bowl from above as contour lines, like a hiking map.</p>
+<h3 id="step-three-finding-the-bottom-with-calculus">5. Step three: finding the bottom with calculus</h3>
+<p>At the bottom of a bowl the ground is level in every direction: the slope is zero. For a function of two variables, “slope in each direction” means a <strong>partial derivative</strong>, written with the curly <math display="inline"><mi>∂</mi></math> and meaning “how fast does <math display="inline"><mi>L</mi></math> change if I nudge only this variable?”. The bottom is where both partial derivatives vanish.</p>
+<h4 id="solving-for-the-bias">Solving for the bias</h4>
+<p>Differentiate <math display="inline"><mi>L</mi></math> with respect to <math display="inline"><mi>b</mi></math> using the chain rule (the derivative of <math display="inline"><msup><mi>u</mi><mn>2</mn></msup></math> is <math display="inline"><mrow><mn>2</mn><mi>u</mi></mrow></math>, and <math display="inline"><mrow><mi>u</mi><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>w</mi><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>b</mi></mrow></math> has derivative <math display="inline"><mrow><mo>−</mo><mn>1</mn></mrow></math> with respect to <math display="inline"><mi>b</mi></math>):</p>
+<p><div class="eq"><math display="block"><mrow><mfrac><mrow><mi>∂</mi><mi>L</mi></mrow><mrow><mi>∂</mi><mi>b</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mfrac><mn>2</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>w</mi><mspace width="0.167em"></mspace><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow></math></div></p>
+<p>Multiply by <math display="inline"><mrow><mo>−</mo><mi>n</mi><mi>/</mi><mn>2</mn></mrow></math> and split the sum: <math display="inline"><mrow><msubsup><mo>∑</mo><mrow></mrow><mrow></mrow></msubsup><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>w</mi><msubsup><mo>∑</mo><mrow></mrow><mrow></mrow></msubsup><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>n</mi><mspace width="0.167em"></mspace><mi>b</mi><mo>=</mo><mn>0</mn></mrow></math>. Dividing by <math display="inline"><mi>n</mi></math> gives</p>
+<p><div class="eq"><math display="block"><mrow><mi>b</mi><mo>=</mo><mover><mi>y</mi><mo accent="true">¯</mo></mover><mo>−</mo><mi>w</mi><mspace width="0.167em"></mspace><mover><mi>x</mi><mo accent="true">¯</mo></mover></mrow></math></div></p>
+<p>This says the best line always passes through the point of means <math display="inline"><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>x</mi><mo accent="true">¯</mo></mover><mo>,</mo><mover><mi>y</mi><mo accent="true">¯</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></math>, the centre of mass of the data.</p>
+<h4 id="solving-for-the-weight">Solving for the weight</h4>
+<p>Now differentiate with respect to <math display="inline"><mi>w</mi></math>. The inner derivative is <math display="inline"><mrow><mo>−</mo><msub><mi>x</mi><mi>i</mi></msub></mrow></math>:</p>
+<p><div class="eq"><math display="block"><mrow><mfrac><mrow><mi>∂</mi><mi>L</mi></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mfrac><mn>2</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><msub><mi>x</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>w</mi><mspace width="0.167em"></mspace><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mo>=</mo><mn>0</mn></mrow></math></div></p>
+<p>Substitute <math display="inline"><mrow><mi>b</mi><mo>=</mo><mover><mi>y</mi><mo accent="true">¯</mo></mover><mo>−</mo><mi>w</mi><mover><mi>x</mi><mo accent="true">¯</mo></mover></mrow></math>, so that <math display="inline"><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>w</mi><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>b</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">¯</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>w</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">¯</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math>, and rearrange:</p>
+<p><div class="eq"><math display="block"><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><msub><mi>x</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">¯</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mo>=</mo><mi>w</mi><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><msub><mi>x</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">¯</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mrow></math></div></p>
+<p>Two small facts tidy this up. Deviations from a mean always add to zero, so <math display="inline"><mrow><msubsup><mo>∑</mo><mrow></mrow><mrow></mrow></msubsup><mrow><mover><mi>x</mi><mo accent="true">¯</mo></mover><mspace width="0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">¯</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mo>=</mo><mn>0</mn></mrow></math> and <math display="inline"><mrow><msubsup><mo>∑</mo><mrow></mrow><mrow></mrow></msubsup><mrow><mover><mi>x</mi><mo accent="true">¯</mo></mover><mspace width="0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">¯</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mo>=</mo><mn>0</mn></mrow></math>. We may therefore replace <math display="inline"><msub><mi>x</mi><mi>i</mi></msub></math> by <math display="inline"><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">¯</mo></mover></mrow></math> on both sides, giving the famous result:</p>
+<p><div class="eq"><math display="block"><mrow><mi>w</mi><mo>=</mo><mfrac><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">¯</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">¯</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mrow><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">¯</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mfrac><msub><mi>S</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><msub><mi>S</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub></mfrac></mrow></math></div></p>
+<p>The numerator <math display="inline"><msub><mi>S</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub></math> measures how much <math display="inline"><mi>x</mi></math> and <math display="inline"><mi>y</mi></math> move together (positive if they rise together, negative if one rises as the other falls). The denominator <math display="inline"><msub><mi>S</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub></math> measures how spread out <math display="inline"><mi>x</mi></math> is. The slope is “co-movement per unit of spread”. Equivalently, <math display="inline"><mrow><mi>w</mi><mo>=</mo><mi>r</mi><mspace width="0.167em"></mspace><msub><mi>s</mi><mi>y</mi></msub><mi>/</mi><msub><mi>s</mi><mi>x</mi></msub></mrow></math>, where <math display="inline"><mi>r</mi></math> is the correlation coefficient and <math display="inline"><mrow><msub><mi>s</mi><mi>x</mi></msub><mo>,</mo><msub><mi>s</mi><mi>y</mi></msub></mrow></math> are the standard deviations.</p>
+<h4 id="the-calculation-on-our-data">The calculation on our data</h4>
+<div class="tw"><table class="d">
+<thead>
+<tr class="header">
+<th><math display="inline"><mi>i</mi></math></th>
+<th><math display="inline"><msub><mi>x</mi><mi>i</mi></msub></math></th>
+<th><math display="inline"><msub><mi>y</mi><mi>i</mi></msub></math></th>
+<th><math display="inline"><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">¯</mo></mover></mrow></math></th>
+<th><math display="inline"><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">¯</mo></mover></mrow></math></th>
+<th><math display="inline"><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">¯</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">¯</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></th>
+<th><math display="inline"><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">¯</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>1</td>
+<td>2.2</td>
+<td>−2</td>
+<td>−1.54</td>
+<td>3.08</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>2</td>
+<td>2.8</td>
+<td>−1</td>
+<td>−0.94</td>
+<td>0.94</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>3</td>
+<td>4.5</td>
+<td>0</td>
+<td>0.76</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>4</td>
+<td>3.7</td>
+<td>1</td>
+<td>−0.04</td>
+<td>−0.04</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>5</td>
+<td>5.5</td>
+<td>2</td>
+<td>1.76</td>
+<td>3.52</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td><strong>Sum</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><strong>7.50</strong></td>
+<td><strong>10</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><div class="eq"><math display="block"><mrow><mi>w</mi><mo>=</mo><mfrac><mn>7.5</mn><mn>10</mn></mfrac><mo>=</mo><mn>0.75</mn><mo>,</mo><mspace width="1.0em"></mspace><mi>b</mi><mo>=</mo><mn>3.74</mn><mo>−</mo><mn>0.75</mn><mo>×</mo><mn>3</mn><mo>=</mo><mn>1.49</mn></mrow></math></div></p>
+<p>The fitted line is <math display="inline"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>0.75</mn><mspace width="0.167em"></mspace><mi>x</mi><mo>+</mo><mn>1.49</mn></mrow></math>: each extra hour of study is associated with 0.75 more marks. Here are its predictions and residuals:</p>
+<div class="tw"><table class="d">
+<thead>
+<tr class="header">
+<th><math display="inline"><msub><mi>x</mi><mi>i</mi></msub></math></th>
+<th><math display="inline"><msub><mi>y</mi><mi>i</mi></msub></math></th>
+<th><math display="inline"><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub></math></th>
+<th><math display="inline"><mrow><msub><mi>e</mi><mi>i</mi></msub><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub></mrow></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>2.2</td>
+<td>2.24</td>
+<td>−0.04</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>2.8</td>
+<td>2.99</td>
+<td>−0.19</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>4.5</td>
+<td>3.74</td>
+<td>0.76</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>3.7</td>
+<td>4.49</td>
+<td>−0.79</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>5.5</td>
+<td>5.24</td>
+<td>0.26</td>
+</tr>
+<tr class="even">
+<td><strong>Sum</strong></td>
+<td></td>
+<td></td>
+<td><strong>0.00</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="how-good-is-the-line-total-explained-and-unexplained-variation">6. How good is the line? Total, explained and unexplained variation</h3>
+<p>A loss of 0.261 is small, but small compared with what? We need a yardstick. The natural baseline is the “always guess the mean” model, whose squared error is the <strong>total variation</strong> in the targets:</p>
+<p><div class="eq"><math display="block"><mrow><mi>S</mi><mi>S</mi><mi>T</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">¯</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>6.932</mn></mrow></math></div></p>
+<p>The line’s own leftover error is the <strong>sum of squared errors</strong>:</p>
+<p><div class="eq"><math display="block"><mrow><mi>S</mi><mi>S</mi><mi>E</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>1.307</mn></mrow></math></div></p>
+<p>The fraction of the baseline’s error that the line removes is the <strong>coefficient of determination</strong>:</p>
+<p><div class="eq"><math display="block"><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mi>S</mi><mi>S</mi><mi>E</mi></mrow><mrow><mi>S</mi><mi>S</mi><mi>T</mi></mrow></mfrac><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mn>1.307</mn><mn>6.932</mn></mfrac><mo>≈</mo><mn>0.811</mn></mrow></math></div></p>
+<p>So about 81% of the variation in marks is accounted for by study hours. A value of 1 would mean a perfect fit; 0 means no better than guessing the mean. Another useful summary is the <strong>root mean squared error</strong>, <math display="inline"><mrow><msqrt><mi>L</mi></msqrt><mo>=</mo><msqrt><mn>0.2614</mn></msqrt><mo>≈</mo><mn>0.51</mn></mrow></math> marks, which is in the same units as <math display="inline"><mi>y</mi></math>: our typical prediction is off by about half a mark.</p>
+<p><math display="inline"><msup><mi>R</mi><mn>2</mn></msup></math> describes fit, not truth. With only five points it is unreliable, it says nothing about whether study causes higher marks, and a high value can hide a curved relationship. Always look at the residuals.</p>
+<h3 id="learning-by-walking-downhill-gradient-descent">7. Learning by walking downhill: gradient descent</h3>
+<p>The formulas above solved the problem in one shot. But a formula like that exists for very few models. For neural networks there is none, so we need a general-purpose method that works for <em>any</em> model whose loss we can differentiate. That method is <strong>gradient descent</strong>, and it is the engine of modern machine learning.</p>
+<p><strong>The intuition.</strong> Imagine standing on the bowl’s slope in thick fog. You cannot see the bottom, but you can feel which way the ground tilts under your feet. Take a small step in the steepest downhill direction, feel the slope again, and repeat. You will eventually reach the bottom.</p>
+<p>The slope information is exactly what we already computed. The two partial derivatives, collected together, form the <strong>gradient</strong>, which points uphill. Written with the residuals <math display="inline"><msub><mi>e</mi><mi>i</mi></msub></math>:</p>
+<p><div class="eq"><math display="block"><mrow><mfrac><mrow><mi>∂</mi><mi>L</mi></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mfrac><mn>2</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><msub><mi>x</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><msub><mi>e</mi><mi>i</mi></msub></mrow><mo>,</mo><mspace width="1.0em"></mspace><mfrac><mrow><mi>∂</mi><mi>L</mi></mrow><mrow><mi>∂</mi><mi>b</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mfrac><mn>2</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>e</mi><mi>i</mi></msub></mrow></math></div></p>
+<p>Stepping <em>against</em> the gradient gives the <strong>update rule</strong>:</p>
+<p><div class="eq"><math display="block"><mrow><mi>w</mi><mo>←</mo><mi>w</mi><mo>−</mo><mi>η</mi><mspace width="0.167em"></mspace><mfrac><mrow><mi>∂</mi><mi>L</mi></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac><mo>,</mo><mspace width="1.0em"></mspace><mi>b</mi><mo>←</mo><mi>b</mi><mo>−</mo><mi>η</mi><mspace width="0.167em"></mspace><mfrac><mrow><mi>∂</mi><mi>L</mi></mrow><mrow><mi>∂</mi><mi>b</mi></mrow></mfrac></mrow></math></div></p>
+<p>The arrow means “replace the old value with the new one”. The small positive number <math display="inline"><mi>η</mi></math> (Greek eta) is the <strong>learning rate</strong>, the size of each step.</p>
+<h4 id="one-step-by-hand">One step by hand</h4>
+<p>Start from the poorest possible guess, <math display="inline"><mrow><mi>w</mi><mo>=</mo><mn>0</mn></mrow></math> and <math display="inline"><mrow><mi>b</mi><mo>=</mo><mn>0</mn></mrow></math>, with <math display="inline"><mrow><mi>η</mi><mo>=</mo><mn>0.01</mn></mrow></math>. Then every prediction is 0, so <math display="inline"><mrow><msub><mi>e</mi><mi>i</mi></msub><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub></mrow></math>. We need <math display="inline"><mrow><msubsup><mo>∑</mo><mrow></mrow><mrow></mrow></msubsup><mrow><msub><mi>x</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><mo>=</mo><mn>2.2</mn><mo>+</mo><mn>5.6</mn><mo>+</mo><mn>13.5</mn><mo>+</mo><mn>14.8</mn><mo>+</mo><mn>27.5</mn><mo>=</mo><mn>63.6</mn></mrow></math> and <math display="inline"><mrow><msubsup><mo>∑</mo><mrow></mrow><mrow></mrow></msubsup><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mn>18.7</mn></mrow></math>:</p>
+<p><div class="eq"><math display="block"><mrow><mfrac><mrow><mi>∂</mi><mi>L</mi></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mfrac><mn>2</mn><mn>5</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mn>63.6</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>−</mo><mn>25.44</mn><mo>,</mo><mspace width="1.0em"></mspace><mfrac><mrow><mi>∂</mi><mi>L</mi></mrow><mrow><mi>∂</mi><mi>b</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mfrac><mn>2</mn><mn>5</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mn>18.7</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>−</mo><mn>7.48</mn></mrow></math></div></p>
+<p><div class="eq"><math display="block"><mrow><mi>w</mi><mo>←</mo><mn>0</mn><mo>−</mo><mn>0.01</mn><mrow><mo stretchy="true" form="prefix">(</mo><mo>−</mo><mn>25.44</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.2544</mn><mo>,</mo><mspace width="1.0em"></mspace><mi>b</mi><mo>←</mo><mn>0</mn><mo>−</mo><mn>0.01</mn><mrow><mo stretchy="true" form="prefix">(</mo><mo>−</mo><mn>7.48</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.0748</mn></mrow></math></div></p>
+<p>Both gradients were negative (increasing <math display="inline"><mi>w</mi></math> and <math display="inline"><mi>b</mi></math> lowers the loss), so both parameters moved up, and the loss fell from 15.374 to 9.174. Repeating the step gives:</p>
+<div class="tw"><table class="d">
+<thead>
+<tr class="header">
+<th><strong>Steps taken</strong></th>
+<th><math display="inline"><mi>w</mi></math></th>
+<th><math display="inline"><mi>b</mi></math></th>
+<th><strong>Loss</strong> <math display="inline"><mi>L</mi></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>15.374</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>0.254</td>
+<td>0.075</td>
+<td>9.174</td>
+</tr>
+<tr class="odd">
+<td>10</td>
+<td>0.996</td>
+<td>0.319</td>
+<td>0.570</td>
+</tr>
+<tr class="even">
+<td>100</td>
+<td>0.985</td>
+<td>0.641</td>
+<td>0.393</td>
+</tr>
+<tr class="odd">
+<td>1,000</td>
+<td>0.761</td>
+<td>1.450</td>
+<td>0.2617</td>
+</tr>
+<tr class="even">
+<td>5,000</td>
+<td>0.750</td>
+<td>1.490</td>
+<td>0.2614</td>
+</tr>
+</tbody>
+</table></div>
+<p>The answer converges to the same <math display="inline"><mrow><mi>w</mi><mo>=</mo><mn>0.75</mn></mrow></math> and <math display="inline"><mrow><mi>b</mi><mo>=</mo><mn>1.49</mn></mrow></math> that calculus gave us, which is the reassuring part. The path (Simulation 2, left) shows something instructive: a fast plunge into a long, narrow valley, then a slow crawl along its floor.</p>
+<figure class="fig sim" data-sim="2">
+  <div class="g2">
+    <div><div class="lw"><canvas data-k="s2c" width="360" height="252"></canvas><svg data-k="s2o" viewBox="0 0 360 252" role="img" aria-label="Loss landscape with the gradient descent path"></svg></div><div class="cap2">Loss landscape. Click to choose a start.</div></div>
+    <div><svg class="p" data-k="s2l" viewBox="0 0 360 252" role="img" aria-label="Loss at each step on a log scale"></svg><div class="cap2">Loss at each step (log scale)</div></div>
+  </div>
+  <div class="row"><span>learning rate η</span><input data-k="s2lr" type="range" min="0.001" max="0.12" step="0.001" value="0.01"><span data-k="s2lv"></span></div>
+  <div class="btns"><button class="sb" data-k="s2s">Step</button><button class="sb" data-k="s2g">Run</button><button class="sb" data-k="s2z">Reset</button><label class="chk"><input type="checkbox" data-k="s2x"> centre the input (x − 3)</label></div>
+  <div class="stats"><div><b data-k="s2n">0</b>steps</div><div><b data-k="s2w">–</b>w</div><div><b data-k="s2b">–</b>b</div><div><b data-k="s2L">–</b>loss</div></div>
+  <p class="rd" data-k="s2m"></p>
+  <figcaption><b>Simulation 2: Learning rate lab.</b> Interactive. Left: contours of the loss; the pink path is gradient descent and the star is the optimum. Right: the loss at every step. Try η = 0.09 to see it diverge, then tick “centre the input” to see the bowl become rounder and the descent faster.</figcaption>
+</figure>
+<h4 id="choosing-the-learning-rate">Choosing the learning rate</h4>
+<p>To see why <math display="inline"><mi>η</mi></math> matters, look at the simplest possible bowl, <math display="inline"><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>a</mi><mspace width="0.167em"></mspace><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>−</mo><msup><mi>w</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></math> with <math display="inline"><mrow><mi>a</mi><mo>&gt;</mo><mn>0</mn></mrow></math>, whose bottom is at <math display="inline"><msup><mi>w</mi><mo>*</mo></msup></math>. Its derivative is <math display="inline"><mrow><mn>2</mn><mi>a</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>−</mo><msup><mi>w</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math>, so one update gives</p>
+<p><div class="eq"><math display="block"><mrow><msub><mi>w</mi><mrow><mi>n</mi><mi>e</mi><mi>w</mi></mrow></msub><mo>−</mo><msup><mi>w</mi><mo>*</mo></msup><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>−</mo><msup><mi>w</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>2</mn><mi>a</mi><mi>η</mi><mspace width="0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>−</mo><msup><mi>w</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>2</mn><mi>a</mi><mi>η</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>−</mo><msup><mi>w</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></div></p>
+<p>Each step multiplies the remaining distance by <math display="inline"><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>2</mn><mi>a</mi><mi>η</mi><mo stretchy="true" form="postfix">)</mo></mrow></math>. The distance shrinks only if <math display="inline"><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mn>1</mn><mo>−</mo><mn>2</mn><mi>a</mi><mi>η</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn></mrow></math>, that is, if <math display="inline"><mrow><mn>0</mn><mo>&lt;</mo><mi>η</mi><mo>&lt;</mo><mn>1</mn><mi>/</mi><mi>a</mi></mrow></math>. Too small a step crawls; too large a step overshoots the bottom by more than it started and the error grows without limit. Simulation 2 (right) shows exactly that for <math display="inline"><mrow><mi>η</mi><mo>=</mo><mn>0.09</mn></mrow></math> on our data: the loss explodes. For the two-parameter bowl, the steepest direction of our loss has curvature about 23.7, so the stability limit is <math display="inline"><mrow><mi>η</mi><mo>&lt;</mo><mn>2</mn><mi>/</mi><mn>23.7</mn><mo>≈</mo><mn>0.085</mn></mrow></math>.</p>
+<p>The slow crawl happens because the bowl is a long narrow valley: steep across, shallow along. Subtracting the mean from <math display="inline"><mi>x</mi></math> before training makes the bowl rounder, and gradient descent converges far faster. Centring and rescaling inputs is standard practice in neural-network training for the same reason</p>
+<h3 id="many-inputs-at-once-the-matrix-form">8. Many inputs at once: the matrix form</h3>
+<p>With <math display="inline"><mi>d</mi></math> inputs, writing every sum out is tedious. A neat trick removes the special treatment of the bias: add a fake input <math display="inline"><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow></math> to every example and call its weight <math display="inline"><mrow><msub><mi>w</mi><mn>0</mn></msub><mo>=</mo><mi>b</mi></mrow></math>. Then <math display="inline"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mi>d</mi></msubsup><mrow><msub><mi>w</mi><mi>j</mi></msub><msub><mi>x</mi><mi>j</mi></msub></mrow></mrow></math> with no separate <math display="inline"><mi>b</mi></math>. Stack the examples into a table <math display="inline"><mi>X</mi></math> with <math display="inline"><mi>n</mi></math> rows (one per example) and <math display="inline"><mrow><mi>d</mi><mo>+</mo><mn>1</mn></mrow></math> columns (first column all ones), the targets into a column <math display="inline"><mi>y</mi></math>, and the weights into a column <math display="inline"><mi>w</mi></math>. All <math display="inline"><mi>n</mi></math> predictions are then one matrix product:</p>
+<p><div class="eq"><math display="block"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>X</mi><mspace width="0.167em"></mspace><mi>w</mi></mrow></math></div></p>
+<p>The loss becomes the squared length of the error column, divided by <math display="inline"><mi>n</mi></math>:</p>
+<p><div class="eq"><math display="block"><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>X</mi><mi>w</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>X</mi><mi>w</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></div></p>
+<p>Differentiating (the matrix version of the chain rule) gives the whole gradient in one line, which contains our two earlier formulas as special cases:</p>
+<p><div class="eq"><math display="block"><mrow><msub><mi>∇</mi><mi>w</mi></msub><mi>L</mi><mo>=</mo><mo>−</mo><mfrac><mn>2</mn><mi>n</mi></mfrac><mspace width="0.167em"></mspace><msup><mi>X</mi><mi>T</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>X</mi><mi>w</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></div></p>
+<p>Setting it to zero gives the <strong>normal equations</strong> and, when <math display="inline"><mrow><msup><mi>X</mi><mi>T</mi></msup><mi>X</mi></mrow></math> can be inverted, the closed-form solution:</p>
+<p><div class="eq"><math display="block"><mrow><msup><mi>X</mi><mi>T</mi></msup><mi>X</mi><mspace width="0.167em"></mspace><mi>w</mi><mo>=</mo><msup><mi>X</mi><mi>T</mi></msup><mi>y</mi><mspace width="1.0em"></mspace><mo>⇒</mo><mspace width="1.0em"></mspace><mi>w</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>T</mi></msup><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>X</mi><mi>T</mi></msup><mi>y</mi></mrow></math></div></p>
+<p>On our data <math display="inline"><mi>X</mi></math> has rows <math display="inline"><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></math>, and the normal equations are just two linear equations in the unknowns <math display="inline"><mi>b</mi></math> and <math display="inline"><mi>w</mi></math>:</p>
+<p><div class="eq"><math display="block"><mrow><mn>5</mn><mspace width="0.167em"></mspace><mi>b</mi><mo>+</mo><mn>15</mn><mspace width="0.167em"></mspace><mi>w</mi><mo>=</mo><mn>18.7</mn><mo>,</mo><mspace width="1.0em"></mspace><mn>15</mn><mspace width="0.167em"></mspace><mi>b</mi><mo>+</mo><mn>55</mn><mspace width="0.167em"></mspace><mi>w</mi><mo>=</mo><mn>63.6</mn></mrow></math></div></p>
+<p>Eliminating <math display="inline"><mi>b</mi></math> gives <math display="inline"><mrow><mi>w</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>5</mn><mo>⋅</mo><mn>63.6</mn><mo>−</mo><mn>15</mn><mo>⋅</mo><mn>18.7</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>5</mn><mo>⋅</mo><mn>55</mn><mo>−</mo><mn>15</mn><mo>⋅</mo><mn>15</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>37.5</mn><mi>/</mi><mn>50</mn><mo>=</mo><mn>0.75</mn></mrow></math>, and then <math display="inline"><mrow><mi>b</mi><mo>=</mo><mn>1.49</mn></mrow></math>, the same answer for the third time. Gradient descent in this notation is a single line, and it is the template for training every model in this series:</p>
+<p><div class="eq"><math display="block"><mrow><mi>w</mi><mo>←</mo><mi>w</mi><mo>+</mo><mfrac><mrow><mn>2</mn><mi>η</mi></mrow><mi>n</mi></mfrac><mspace width="0.167em"></mspace><msup><mi>X</mi><mi>T</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>X</mi><mi>w</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></div></p>
+<p>Why bother with gradient descent when a formula exists? Inverting <math display="inline"><mrow><msup><mi>X</mi><mi>T</mi></msup><mi>X</mi></mrow></math> costs time growing like <math display="inline"><msup><mi>d</mi><mn>3</mn></msup></math>, fails when two inputs are perfectly correlated, and works for <em>only</em> this model. The descent loop works for any differentiable model, including networks.</p>
+<h4 id="a-matrix-walkthrough-with-our-five-students">A matrix walkthrough with our five students</h4>
+<p>Stacking the five students gives one matrix and two columns. In the column <math display="inline"><mi>w</mi></math> the bias comes first, because the fake input <math display="inline"><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow></math> is the first column of <math display="inline"><mi>X</mi></math>:</p>
+<p><div class="eq"><math display="block"><mrow><mi>X</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>w</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>b</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>w</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>y</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2.2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2.8</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>4.5</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>3.7</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>5.5</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow></math></div></p>
+<p><math display="inline"><mi>X</mi></math> is <math display="inline"><mrow><mn>5</mn><mo>×</mo><mn>2</mn></mrow></math> and <math display="inline"><mi>w</mi></math> is <math display="inline"><mrow><mn>2</mn><mo>×</mo><mn>1</mn></mrow></math>. A matrix product needs the inner sizes to match, and here they do, so <math display="inline"><mrow><mi>X</mi><mi>w</mi></mrow></math> is a <math display="inline"><mrow><mn>5</mn><mo>×</mo><mn>1</mn></mrow></math> column. Row <math display="inline"><mi>i</mi></math> of <math display="inline"><mrow><mi>X</mi><mi>w</mi></mrow></math> is <math display="inline"><mrow><mn>1</mn><mo>⋅</mo><mi>b</mi><mo>+</mo><msub><mi>x</mi><mi>i</mi></msub><mo>⋅</mo><mi>w</mi></mrow></math>, which is exactly the prediction for student <math display="inline"><mi>i</mi></math>. With <math display="inline"><mrow><mi>b</mi><mo>=</mo><mn>1.49</mn></mrow></math> and <math display="inline"><mrow><mi>w</mi><mo>=</mo><mn>0.75</mn></mrow></math>:</p>
+<p><div class="eq"><math display="block"><mrow><mi>X</mi><mi>w</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2.24</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2.99</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>3.74</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>4.49</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>5.24</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow></math></div></p>
+<p>So <math display="inline"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>X</mi><mi>w</mi></mrow></math> means “run the model on every example at once”.</p>
+<p><strong>The loss is a dot product.</strong> The error column is <math display="inline"><mrow><mi>e</mi><mo>=</mo><mi>y</mi><mo>−</mo><mi>X</mi><mi>w</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mo>−</mo><mn>0.04</mn><mo>,</mo><mspace width="0.167em"></mspace><mo>−</mo><mn>0.19</mn><mo>,</mo><mspace width="0.167em"></mspace><mn>0.76</mn><mo>,</mo><mspace width="0.167em"></mspace><mo>−</mo><mn>0.79</mn><mo>,</mo><mspace width="0.167em"></mspace><mn>0.26</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow></math>. Transposing turns it into a row, and a row times a column adds up the products, so <math display="inline"><mrow><msup><mi>e</mi><mi>T</mi></msup><mi>e</mi><mo>=</mo><mo>∑</mo><msubsup><mi>e</mi><mi>i</mi><mn>2</mn></msubsup><mo>=</mo><mn>1.307</mn></mrow></math>, the sum of squared errors. Dividing by <math display="inline"><mrow><mi>n</mi><mo>=</mo><mn>5</mn></mrow></math> gives the MSE, <math display="inline"><mn>0.2614</mn></math>.</p>
+<p><strong>The gradient is one product.</strong> In <math display="inline"><mrow><msup><mi>X</mi><mi>T</mi></msup><mi>e</mi></mrow></math>, the first row of <math display="inline"><msup><mi>X</mi><mi>T</mi></msup></math> is all ones, so it computes <math display="inline"><mrow><mo>∑</mo><msub><mi>e</mi><mi>i</mi></msub></mrow></math>. The second row is the hours, so it computes <math display="inline"><mrow><mo>∑</mo><msub><mi>x</mi><mi>i</mi></msub><msub><mi>e</mi><mi>i</mi></msub></mrow></math>. Starting from <math display="inline"><mrow><mi>b</mi><mo>=</mo><mi>w</mi><mo>=</mo><mn>0</mn></mrow></math> we have <math display="inline"><mrow><mi>e</mi><mo>=</mo><mi>y</mi></mrow></math> and <math display="inline"><mrow><msup><mi>X</mi><mi>T</mi></msup><mi>y</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>18.7</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>63.6</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow></math>, so</p>
+<p><div class="eq"><math display="block"><mrow><mi>∇</mi><mi>L</mi><mo>=</mo><mo>−</mo><mfrac><mn>2</mn><mn>5</mn></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>18.7</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>63.6</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mo>−</mo><mn>7.48</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mo>−</mo><mn>25.44</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow></math></div></p>
+<p>These are the same two numbers as the hand step in Section 7 (bias first, then weight). At the best-fit line <math display="inline"><mrow><msup><mi>X</mi><mi>T</mi></msup><mi>e</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math>, which is the “residuals sum to zero and are uncorrelated with <math display="inline"><mi>x</mi></math>” check in matrix form.</p>
+<p><strong>The normal equations.</strong> Here</p>
+<p><div class="eq"><math display="block"><mrow><msup><mi>X</mi><mi>T</mi></msup><mi>X</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>15</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>15</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>55</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>n</mi></mtd><mtd columnalign="center" style="text-align: center"><mo>∑</mo><mi>x</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mo>∑</mo><mi>x</mi></mtd><mtd columnalign="center" style="text-align: center"><mo>∑</mo><msup><mi>x</mi><mn>2</mn></msup></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>X</mi><mi>T</mi></msup><mi>y</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>18.7</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>63.6</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow></math></div></p>
+<p>The determinant is <math display="inline"><mrow><mn>5</mn><mo>⋅</mo><mn>55</mn><mo>−</mo><mn>15</mn><mo>⋅</mo><mn>15</mn><mo>=</mo><mn>50</mn></mrow></math>, so <math display="inline"><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>T</mi></msup><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>=</mo><mfrac><mn>1</mn><mn>50</mn></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>55</mn></mtd><mtd columnalign="center" style="text-align: center"><mo>−</mo><mn>15</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mo>−</mo><mn>15</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow></math>, and</p>
+<p><div class="eq"><math display="block"><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>b</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>w</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>50</mn></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>55</mn><mo>⋅</mo><mn>18.7</mn><mo>−</mo><mn>15</mn><mo>⋅</mo><mn>63.6</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mo>−</mo><mn>15</mn><mo>⋅</mo><mn>18.7</mn><mo>+</mo><mn>5</mn><mo>⋅</mo><mn>63.6</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1.49</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0.75</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow></math></div></p>
+<p><strong>Why this matters beyond lines.</strong> With ten inputs, <math display="inline"><mi>X</mi></math> simply gets ten more columns and every formula above stays the same. A neural network layer <math display="inline"><mrow><mi>a</mi><mo>=</mo><mi>φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>W</mi><mi>x</mi><mo>+</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math> is the same kind of product: each row of <math display="inline"><mi>W</mi></math> is one neuron’s weights, and if you feed in a whole batch, you stack the examples as rows, just like <math display="inline"><mi>X</mi></math>.</p>
+<figure class="fig sim" data-sim="3">
+  <div class="mxr"><div><div class="mc">X</div><div data-k="mX"></div></div><span class="op">×</span><div><div class="mc">w = (b, w)</div><div data-k="mW"></div></div><span class="op">=</span><div><div class="mc">Xw (predictions)</div><div data-k="mP"></div></div></div>
+  <div class="mxr"><div><div class="mc">y</div><div data-k="mY"></div></div><span class="op">−</span><div><div class="mc">Xw</div><div data-k="mQ"></div></div><span class="op">=</span><div><div class="mc">e (errors)</div><div data-k="mE"></div></div></div>
+  <div class="mxr"><div><div class="mc">Xᵀ</div><div data-k="mT"></div></div><span class="op">×</span><div><div class="mc">e</div><div data-k="mF"></div></div><span class="op">=</span><div><div class="mc">Xᵀe = (Σe, Σxe)</div><div data-k="mG"></div></div></div>
+  <div class="row"><span>intercept b</span><input data-k="s3b" type="range" min="-2" max="8" step="0.01" value="0"><span data-k="s3bv"></span></div>
+  <div class="row"><span>slope w</span><input data-k="s3w" type="range" min="-2" max="3" step="0.01" value="0"><span data-k="s3wv"></span></div>
+  <div class="btns"><button class="sb" data-k="s3o">Best fit</button><button class="sb" data-k="s3r">Reset</button><button class="sb" data-k="s3s">One gradient step</button></div>
+  <div class="stats"><div><b data-k="s3m">–</b>MSE = eᵀe / n</div><div><b data-k="s3a">–</b>Σe</div><div><b data-k="s3c">–</b>Σxe</div></div>
+  <p class="rd" data-k="s3t"></p>
+  <figcaption><b>Simulation 3: Matrix view.</b> Interactive. Move the sliders, or press Best fit, and watch every matrix of Section 8 update. At the best fit, Xᵀe is (0, 0).</figcaption>
+</figure>
+<h3 id="why-squares-a-probabilistic-view">9. Why squares? A probabilistic view</h3>
+<p>Choosing squared error can be justified from an assumption about how the data came to be. Suppose the true relationship is a line, but every measurement is jostled by independent random noise <math display="inline"><msub><mi>ε</mi><mi>i</mi></msub></math> following a bell curve (a Gaussian) with mean 0 and variance <math display="inline"><msup><mi>σ</mi><mn>2</mn></msup></math>:</p>
+<p><div class="eq"><math display="block"><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mi>w</mi><mspace width="0.167em"></mspace><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>ε</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></div></p>
+<p>Then, for given <math display="inline"><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></math>, the probability density of seeing the value <math display="inline"><msub><mi>y</mi><mi>i</mi></msub></math> is</p>
+<p><div class="eq"><math display="block"><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><msqrt><mrow><mn>2</mn><mi>π</mi><msup><mi>σ</mi><mn>2</mn></msup></mrow></msqrt></mfrac><mspace width="0.167em"></mspace><mo>exp</mo><mrow><mo>−</mo><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac></mrow></mrow></math></div></p>
+<p>A sensible principle is to pick the parameters that make the observed data <em>most probable</em>: maximum likelihood. Multiplying the densities of independent examples and taking the logarithm (which turns products into sums and does not change where the maximum is) gives the log-likelihood:</p>
+<p><div class="eq"><math display="block"><mi>ℓ</mi><mo>=</mo><mo>−</mo><mfrac><mi>n</mi><mn>2</mn></mfrac><mi>ln</mi><mo>⁡</mo><mrow><mo>(</mo><mn>2</mn><mi>π</mi><msup><mi>σ</mi><mn>2</mn></msup><mo>)</mo></mrow><mo>−</mo><mfrac><mn>1</mn><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></math></div></p>
+<p>The first term does not involve <math display="inline"><mi>w</mi></math> or <math display="inline"><mi>b</mi></math>. So maximising <math><mi>ℓ</mi></math> is <em>exactly</em> the same as minimising the sum of squared errors. Least squares is therefore not an arbitrary choice: it is the right loss <em>if the noise is Gaussian</em>.</p>
+<h3 id="assumptions-and-pitfalls">10. Assumptions and pitfalls</h3>
+<ul>
+<li><p><strong>Linearity.</strong> The method fits straight lines. If the true pattern curves, the residuals will show a systematic bend. Plot them.</p></li>
+<li><p><strong>Outliers.</strong> Squaring makes a single wild point very influential. Exercise 1 shows one changed mark moving the slope by more than 50%.</p></li>
+<li><p><strong>Extrapolation.</strong> The line is trustworthy only inside the range of <math display="inline"><mi>x</mi></math> it has seen. Predicting for 20 hours of study is a guess about a world the data never visited.</p></li>
+<li><p><strong>The intercept.</strong> <math display="inline"><mi>b</mi></math> is the prediction at <math display="inline"><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow></math>, which may be meaningless (a car with zero weight, a student with zero hours). Treat it as a position for the line, not a finding.</p></li>
+<li><p><strong>Constant spread and independence.</strong> The Gaussian argument assumed noise of similar size everywhere and independent between examples. Violations make the fit less reliable.</p></li>
+<li><p><strong>Correlation is not causation.</strong> The slope describes association in the data. It does not say what would happen if we <em>made</em> someone study longer.</p></li>
+<li><p><strong>Too many inputs.</strong> With enough weights a model can memorise noise (overfitting). Controlling this is a central theme of later parts.</p></li>
+</ul>
+<h3 id="from-a-line-to-a-neuron-the-bridge-to-neural-networks">11. From a line to a neuron: the bridge to neural networks</h3>
+<p>Look again at the model <math display="inline"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>w</mi><mi>d</mi></msub><msub><mi>x</mi><mi>d</mi></msub><mo>+</mo><mi>b</mi></mrow></math>. Draw each input as a dot, each weight as an arrow carrying that input to a single output node, and add the bias: this is precisely one <strong>artificial neuron</strong> whose output is left as it is (an “identity” activation). Linear regression <em>is</em> a one-neuron network, trained with squared-error loss by gradient descent.</p>
+<div class="tw"><table class="d">
+<thead>
+<tr class="header">
+<th><strong>In linear regression</strong></th>
+<th><strong>In a neural network</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Inputs <math display="inline"><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>d</mi></msub></mrow></math></td>
+<td>The input layer</td>
+</tr>
+<tr class="even">
+<td>Weights <math display="inline"><msub><mi>w</mi><mi>j</mi></msub></math> and bias <math display="inline"><mi>b</mi></math></td>
+<td>The parameters that training adjusts</td>
+</tr>
+<tr class="odd">
+<td><math display="inline"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>w</mi><mo>⋅</mo><mi>x</mi><mo>+</mo><mi>b</mi></mrow></math></td>
+<td>The neuron’s weighted sum, usually called <math display="inline"><mi>z</mi></math></td>
+</tr>
+<tr class="even">
+<td>No extra transformation</td>
+<td>An activation function (ReLU, sigmoid, …) applied to <math display="inline"><mi>z</mi></math></td>
+</tr>
+<tr class="odd">
+<td>Mean squared error</td>
+<td>A loss chosen to match the task (squared error, cross-entropy, …)</td>
+</tr>
+<tr class="even">
+<td>Walking downhill with <math display="inline"><mrow><mi>∂</mi><mi>L</mi><mi>/</mi><mi>∂</mi><mi>w</mi></mrow></math></td>
+<td>Gradient descent and its variants</td>
+</tr>
+<tr class="odd">
+<td>Partial derivatives computed by hand</td>
+<td>Backpropagation: the chain rule applied automatically across many layers</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="the-chain-rule-is-already-backpropagation">The chain rule is already backpropagation</h4>
+<p>For a single example with loss <math display="inline"><mrow><msub><mi>L</mi><mi>i</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></math>, the derivative with respect to the weight splits into two easy pieces, “how does the loss change with the prediction” times “how does the prediction change with the weight”:</p>
+<p><div class="eq"><math display="block"><mrow><mfrac><mrow><mi>∂</mi><msub><mi>L</mi><mi>i</mi></msub></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>∂</mi><msub><mi>L</mi><mi>i</mi></msub></mrow><mrow><mi>∂</mi><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub></mrow></mfrac><mo>⋅</mo><mfrac><mrow><mi>∂</mi><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>⋅</mo><msub><mi>x</mi><mi>i</mi></msub></mrow></math></div></p>
+<p>Averaging over examples reproduces the gradient from Section 7. In a deep network the same idea is applied repeatedly, layer by layer, like a relay passing the error backwards. That is backpropagation, and it will not feel strange when we reach it.</p>
+<h4 id="why-a-network-needs-more-than-lines">Why a network needs more than lines</h4>
+<p>Suppose we stack two such units, feeding the output of the first into the second:</p>
+<p><div class="eq"><math display="block"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mi>w</mi><mn>2</mn></msub><mspace width="0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>w</mi><mn>1</mn></msub><mi>x</mi><mo>+</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>w</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>x</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>b</mi><mn>1</mn></msub><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></div></p>
+<p>The result is <em>another straight line</em>, with slope <math display="inline"><mrow><msub><mi>w</mi><mn>2</mn></msub><msub><mi>w</mi><mn>1</mn></msub></mrow></math> and intercept <math display="inline"><mrow><msub><mi>w</mi><mn>2</mn></msub><msub><mi>b</mi><mn>1</mn></msub><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub></mrow></math>. Stacking linear layers adds no expressive power, however many we pile up. The remedy is to bend the output of each neuron with a nonlinear <strong>activation function</strong> before passing it on. That single change is what lets networks fit curves, images and language, and it is the subject of Part 2.</p>
+<h3 id="appendix-notation">Appendix: notation</h3>
+<div class="tw"><table class="d">
+<thead>
+<tr class="header">
+<th><strong>Symbol</strong></th>
+<th><strong>Meaning</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><math display="inline"><mrow><mi>x</mi><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>x</mi><mi>i</mi></msub></mrow></math></td>
+<td>Input (feature); the input of example <math display="inline"><mi>i</mi></math></td>
+</tr>
+<tr class="even">
+<td><math display="inline"><mrow><mi>y</mi><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>y</mi><mi>i</mi></msub></mrow></math></td>
+<td>Target; the target of example <math display="inline"><mi>i</mi></math></td>
+</tr>
+<tr class="odd">
+<td><math display="inline"><mover><mi>y</mi><mo accent="true">̂</mo></mover></math></td>
+<td>The model’s prediction</td>
+</tr>
+<tr class="even">
+<td><math display="inline"><mrow><mi>n</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>d</mi></mrow></math></td>
+<td>Number of examples; number of input features</td>
+</tr>
+<tr class="odd">
+<td><math display="inline"><mrow><mi>w</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>b</mi></mrow></math></td>
+<td>Weight (slope) and bias (intercept): the parameters</td>
+</tr>
+<tr class="even">
+<td><math display="inline"><mrow><mover><mi>x</mi><mo accent="true">¯</mo></mover><mo>,</mo><mspace width="0.222em"></mspace><mover><mi>y</mi><mo accent="true">¯</mo></mover></mrow></math></td>
+<td>Means of the inputs and targets</td>
+</tr>
+<tr class="odd">
+<td><math display="inline"><msub><mi>e</mi><mi>i</mi></msub></math></td>
+<td>Residual <math display="inline"><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub></mrow></math></td>
+</tr>
+<tr class="even">
+<td><math display="inline"><mi>L</mi></math></td>
+<td>Loss; here the mean squared error</td>
+</tr>
+<tr class="odd">
+<td><math display="inline"><mrow><mi>S</mi><mi>S</mi><mi>E</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>S</mi><mi>S</mi><mi>T</mi></mrow></math></td>
+<td>Sum of squared errors; total sum of squares</td>
+</tr>
+<tr class="even">
+<td><math display="inline"><msup><mi>R</mi><mn>2</mn></msup></math></td>
+<td>Share of variation explained by the model</td>
+</tr>
+<tr class="odd">
+<td><math display="inline"><mrow><mi>∂</mi><mi>L</mi><mi>/</mi><mi>∂</mi><mi>w</mi></mrow></math></td>
+<td>Partial derivative: how <math display="inline"><mi>L</mi></math> changes when only <math display="inline"><mi>w</mi></math> is nudged</td>
+</tr>
+<tr class="even">
+<td><math display="inline"><mrow><mi>∇</mi><mi>L</mi></mrow></math></td>
+<td>Gradient: the list of all partial derivatives</td>
+</tr>
+<tr class="odd">
+<td><math display="inline"><mi>η</mi></math></td>
+<td>Learning rate</td>
+</tr>
+<tr class="even">
+<td><math display="inline"><mrow><mi>X</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>w</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>y</mi></mrow></math></td>
+<td>Data matrix, weight column, target column (Section 8)</td>
+</tr>
+</tbody>
+</table></div>
+    <h2>Part 2: Neural networks</h2>
+  <p class="lead">Part 2 of the guide: artificial neurons, activation functions, forward propagation and backpropagation, with pseudocode where code helps.</p>
+<h3 id="artificial-neurons">1. Artificial neurons</h3>
+<p>A neuron is the unit every network is built from. It multiplies each input by a weight, adds the results together with a bias, and passes the total through an <strong>activation function</strong> <math display="inline"><mi>φ</mi></math> (Greek phi):</p>
+<p><div class="eq"><math display="block"><mrow><mi>z</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mrow><msub><mi>w</mi><mi>j</mi></msub><msub><mi>x</mi><mi>j</mi></msub></mrow><mo>+</mo><mi>b</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>a</mi><mo>=</mo><mi>φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></div></p>
+<p>The number <math display="inline"><mi>z</mi></math> is the <strong>pre-activation</strong> and <math display="inline"><mi>a</mi></math> is the <strong>activation</strong>, the neuron’s output. You have met <math display="inline"><mi>z</mi></math> already: it is the linear regression model of Part 1. With the identity activation (<math display="inline"><mrow><mi>a</mi><mo>=</mo><mi>z</mi></mrow></math>), a neuron <em>is</em> linear regression. The new ingredient is <math display="inline"><mi>φ</mi></math>.</p>
+<p><strong>Pseudocode</strong></p>
+<pre><code>function neuron(x, w, b, phi):
+    z = b
+    for j = 1 to d:
+        z = z + w[j] * x[j]
+    return phi(z)</code></pre>
+<p>Geometrically, the equation <math display="inline"><mrow><mi>z</mi><mo>=</mo><mn>0</mn></mrow></math> is a line (a plane, with more inputs) that splits the input space in two. The neuron reports which side an input falls on and how far from the boundary it is. With a sigmoid activation this single neuron is <strong>logistic regression</strong>, a classifier.</p>
+<h4 id="from-neurons-to-layers">From neurons to layers</h4>
+<p>Many neurons reading the same inputs form a <strong>layer</strong>. Stacking each neuron’s weights as one row of a matrix <math display="inline"><mi>W</mi></math>, the whole layer is</p>
+<p><div class="eq"><math display="block"><mrow><mi>a</mi><mo>=</mo><mi>φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>W</mi><mi>x</mi><mo>+</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></div></p>
+<p>with <math display="inline"><mi>φ</mi></math> applied to every entry. A network is a sequence of layers, each feeding the next.</p>
+<h3 id="activation-functions">2. Activation functions</h3>
+<p>Part 1 ended with a warning: two linear layers in a row collapse into one,</p>
+<p><div class="eq"><math display="block"><mrow><msub><mi>W</mi><mn>2</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>W</mi><mn>1</mn></msub><mi>x</mi><mo>+</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>W</mi><mn>2</mn></msub><msub><mi>W</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>x</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>W</mi><mn>2</mn></msub><msub><mi>b</mi><mn>1</mn></msub><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></div></p>
+<p>A nonlinear <math display="inline"><mi>φ</mi></math> between the layers stops the collapse and lets depth add real power. The common choices:</p>
+<div class="tw"><table class="d">
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Formula</th>
+<th>Output range</th>
+<th>Derivative</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Sigmoid</td>
+<td><math display="inline"><mrow><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup></mrow></mfrac></mrow></math></td>
+<td><math display="inline"><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></math></td>
+<td><math display="inline"><mrow><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></td>
+<td>Output for a yes/no probability</td>
+</tr>
+<tr class="even">
+<td>Tanh</td>
+<td><math display="inline"><mrow><mo>tanh</mo><mi>z</mi></mrow></math></td>
+<td><math display="inline"><mrow><mo stretchy="true" form="prefix">(</mo><mo>−</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></math></td>
+<td><math display="inline"><mrow><mn>1</mn><mo>−</mo><msup><mo>tanh</mo><mn>2</mn></msup><mi>z</mi></mrow></math></td>
+<td>Older hidden layers, recurrent nets</td>
+</tr>
+<tr class="odd">
+<td>ReLU</td>
+<td><math display="inline"><mrow><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></td>
+<td><math display="inline"><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>∞</mi><mo stretchy="false" form="postfix">)</mo></mrow></math></td>
+<td><math display="inline"><mn>1</mn></math> if <math display="inline"><mrow><mi>z</mi><mo>&gt;</mo><mn>0</mn></mrow></math>, else <math display="inline"><mn>0</mn></math></td>
+<td>Default for hidden layers</td>
+</tr>
+<tr class="even">
+<td>Leaky ReLU</td>
+<td><math display="inline"><mrow><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.01</mn><mi>z</mi><mo>,</mo><mspace width="0.167em"></mspace><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></td>
+<td>all numbers</td>
+<td><math display="inline"><mn>1</mn></math> or <math display="inline"><mn>0.01</mn></math></td>
+<td>Avoids “dead” neurons</td>
+</tr>
+<tr class="odd">
+<td>Softmax</td>
+<td><math display="inline"><mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>k</mi></msub></msup><mrow><msub><mo>∑</mo><mi>j</mi></msub><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac></math></td>
+<td><math display="inline"><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></math>, sums to 1</td>
+<td>(see later parts)</td>
+<td>Output for several classes</td>
+</tr>
+<tr class="even">
+<td>Identity</td>
+<td><math display="inline"><mi>z</mi></math></td>
+<td>all numbers</td>
+<td><math display="inline"><mn>1</mn></math></td>
+<td>Output for regression</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>How to choose.</strong> Hidden layers: start with ReLU. Output layer: match the target (identity for a number, sigmoid for a probability, softmax for one of several classes).</p>
+<p><strong>Why the derivative matters.</strong> Training pushes gradients through <math display="inline"><mrow><mi>φ</mi><mi>′</mi></mrow></math>. The sigmoid’s slope is at most <math display="inline"><mn>0.25</mn></math>, so through ten sigmoid layers the signal can shrink by about <math display="inline"><mrow><msup><mn>0.25</mn><mn>10</mn></msup><mo>≈</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></mrow></math>. This is the <strong>vanishing gradient</strong> problem, and a big reason ReLU (slope 1 for positive inputs) replaced sigmoid in hidden layers. The price is that a ReLU neuron whose <math display="inline"><mi>z</mi></math> is always negative outputs 0 and gets zero gradient, so it stops learning; leaky ReLU keeps a small slope to avoid that.</p>
+<h3 id="forward-propagation">3. Forward propagation</h3>
+<p>Forward propagation pushes an input through the layers to get a prediction. Write <math display="inline"><mrow><msup><mi>a</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo>=</mo><mi>x</mi></mrow></math> and, for layers <math display="inline"><mrow><mi>l</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>L</mi></mrow></math>:</p>
+<p><div class="eq"><math display="block"><mrow><msup><mi>z</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>l</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo>=</mo><msup><mi>W</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>l</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup><msup><mi>a</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>l</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo>+</mo><msup><mi>b</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>l</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>a</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>l</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo>=</mo><mi>φ</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>z</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>l</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><msup><mi>a</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>L</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup></mrow></math></div></p>
+<p>If layer <math display="inline"><mrow><mi>l</mi><mo>−</mo><mn>1</mn></mrow></math> has <math display="inline"><msub><mi>n</mi><mrow><mi>l</mi><mo>−</mo><mn>1</mn></mrow></msub></math> neurons and layer <math display="inline"><mi>l</mi></math> has <math display="inline"><msub><mi>n</mi><mi>l</mi></msub></math>, then <math display="inline"><msup><mi>W</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>l</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup></math> has <math display="inline"><msub><mi>n</mi><mi>l</mi></msub></math> rows and <math display="inline"><msub><mi>n</mi><mrow><mi>l</mi><mo>−</mo><mn>1</mn></mrow></msub></math> columns.</p>
+<p><strong>Pseudocode</strong></p>
+<pre><code>function forward(x, layers):
+    a = x
+    for each layer (W, b, phi) in layers:
+        z = W · a + b
+        a = phi(z)
+        store z and a        # backpropagation needs them
+    return a</code></pre>
+<h4 id="a-worked-example">A worked example</h4>
+<p>Take a tiny network: 2 inputs, 2 hidden neurons with ReLU, and 1 output neuron with the identity activation. Its weights are:</p>
+<ul>
+<li>hidden neuron 1: <math display="inline"><mrow><mi>w</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math>, <math display="inline"><mrow><mi>b</mi><mo>=</mo><mn>0</mn></mrow></math></li>
+<li>hidden neuron 2: <math display="inline"><mrow><mi>w</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo>−</mo><mn>1</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math>, <math display="inline"><mrow><mi>b</mi><mo>=</mo><mn>0.5</mn></mrow></math></li>
+<li>output neuron: <math display="inline"><mrow><mi>w</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.5</mn><mo>,</mo><mspace width="0.222em"></mspace><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math>, <math display="inline"><mrow><mi>b</mi><mo>=</mo><mn>0.5</mn></mrow></math></li>
+</ul>
+<p>Feed in <math display="inline"><mrow><mi>x</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math>:</p>
+<p><div class="eq"><math display="block"><mrow><msub><mi>z</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn><mo>⋅</mo><mn>1</mn><mo>+</mo><mn>0.5</mn><mo>⋅</mo><mn>2</mn><mo>+</mo><mn>0</mn><mo>=</mo><mn>2</mn><mspace width="0.222em"></mspace><mo>⇒</mo><mspace width="0.222em"></mspace><msub><mi>a</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>z</mi><mn>2</mn></msub><mo>=</mo><mo>−</mo><mn>1</mn><mo>⋅</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>⋅</mo><mn>2</mn><mo>+</mo><mn>0.5</mn><mo>=</mo><mn>1.5</mn><mspace width="0.222em"></mspace><mo>⇒</mo><mspace width="0.222em"></mspace><msub><mi>a</mi><mn>2</mn></msub><mo>=</mo><mn>1.5</mn></mrow></math></div></p>
+<p><div class="eq"><math display="block"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>0.5</mn><mo>⋅</mo><mn>2</mn><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>⋅</mo><mn>1.5</mn><mo>+</mo><mn>0.5</mn><mo>=</mo><mn>0</mn></mrow></math></div></p>
+<p>If the true target is <math display="inline"><mrow><mi>y</mi><mo>=</mo><mn>1</mn></mrow></math>, the squared-error loss is <math display="inline"><mrow><mi>L</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>1</mn></mrow></math>. The network is wrong, and training must decide which of the six weights and three biases to blame.</p>
+<h3 id="backpropagation">4. Backpropagation</h3>
+<p>The loss depends on an early weight through a chain of steps: the weight changes <math display="inline"><mi>z</mi></math>, which changes <math display="inline"><mi>a</mi></math>, which feeds the next layer, and so on until the loss. The chain rule says to multiply the local derivatives along the chain. <strong>Backpropagation</strong> does this efficiently by working from the output backwards and reusing each result, so computing every gradient costs about as much as one extra forward pass.</p>
+<p>You already did the one-layer case in Part 1: <math display="inline"><mrow><mi>∂</mi><mi>L</mi><mi>/</mi><mi>∂</mi><mi>w</mi><mo>=</mo><mi>∂</mi><mi>L</mi><mi>/</mi><mi>∂</mi><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>⋅</mo><mi>∂</mi><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>/</mi><mi>∂</mi><mi>w</mi></mrow></math>. For deeper networks define each layer’s <strong>error signal</strong>, the sensitivity of the loss to that layer’s pre-activations, <math display="inline"><mrow><msup><mi>δ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>l</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo>=</mo><mi>∂</mi><mi>L</mi><mi>/</mi><mi>∂</mi><msup><mi>z</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>l</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup></mrow></math>. Four equations give everything:</p>
+<p><div class="eq"><math display="block"><mrow><msup><mi>δ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>L</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo>=</mo><mfrac><mrow><mi>∂</mi><mi>L</mi></mrow><mrow><mi>∂</mi><msup><mi>a</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>L</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup></mrow></mfrac><mo>⊙</mo><mi>φ</mi><mi>′</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>z</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>L</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="2.0em"></mspace><mtext mathvariant="normal">(blame at the output)</mtext></mrow></math></div></p>
+<p><div class="eq"><math display="block"><mrow><msup><mi>δ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>l</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>W</mi><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>l</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></mrow></msup><msup><mi>δ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>l</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>⊙</mo><mi>φ</mi><mi>′</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>z</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>l</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="2.0em"></mspace><mtext mathvariant="normal">(blame passed backwards)</mtext></mrow></math></div></p>
+<p><div class="eq"><math display="block"><mrow><mfrac><mrow><mi>∂</mi><mi>L</mi></mrow><mrow><mi>∂</mi><msup><mi>W</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>l</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup></mrow></mfrac><mo>=</mo><msup><mi>δ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>l</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>a</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>l</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><mfrac><mrow><mi>∂</mi><mi>L</mi></mrow><mrow><mi>∂</mi><msup><mi>b</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>l</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup></mrow></mfrac><mo>=</mo><msup><mi>δ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>l</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup></mrow></math></div></p>
+<p>The symbol <math display="inline"><mo>⊙</mo></math> means multiply entry by entry. In words: a neuron’s blame is the blame of the neurons it feeds, weighted by the connecting weights, scaled by how sensitive the neuron itself is (<math display="inline"><mrow><mi>φ</mi><mi>′</mi></mrow></math>). A weight’s gradient is its neuron’s blame times the input it carried.</p>
+<p><strong>Pseudocode</strong></p>
+<pre><code>function backward(y, layers, cache):
+    delta = dLoss_da(a_L, y) * phi_prime_L(z_L)
+    for l = L down to 1:
+        grad_W[l] = delta · transpose(a[l-1])
+        grad_b[l] = delta
+        if l &gt; 1:
+            delta = (transpose(W[l]) · delta) * phi_prime[l-1](z[l-1])
+    return grad_W, grad_b
+
+repeat for each epoch:
+    for each example (x, y), or mini-batch:
+        forward(x, layers)                    # fills the cache
+        grad_W, grad_b = backward(y, layers, cache)
+        for each layer l:
+            W[l] = W[l] - eta * grad_W[l]
+            b[l] = b[l] - eta * grad_b[l]</code></pre>
+<h4 id="finishing-the-worked-example">Finishing the worked example</h4>
+<p>Here <math display="inline"><mrow><mi>∂</mi><mi>L</mi><mi>/</mi><mi>∂</mi><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mo>−</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>−</mo><mn>2</mn></mrow></math> and the identity activation has slope 1, so the output blame is <math display="inline"><mrow><mi>δ</mi><mo>=</mo><mo>−</mo><mn>2</mn></mrow></math>. Its gradients are <math display="inline"><mrow><mi>δ</mi><mo>⋅</mo><mi>a</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo>−</mo><mn>4</mn><mo>,</mo><mspace width="0.167em"></mspace><mo>−</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math> for the weights and <math display="inline"><mrow><mo>−</mo><mn>2</mn></mrow></math> for the bias. Passing blame back through the output weights gives <math display="inline"><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.5</mn><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="0.222em"></mspace><mo>−</mo><mn>1</mn><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo>−</mo><mn>1</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math>. Both hidden neurons have <math display="inline"><mrow><mi>z</mi><mo>&gt;</mo><mn>0</mn></mrow></math>, so ReLU has slope 1 and the hidden blame stays <math display="inline"><mrow><mo stretchy="true" form="prefix">(</mo><mo>−</mo><mn>1</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></math>. Each hidden weight’s gradient is that blame times the input <math display="inline"><mrow><mi>x</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math>. With <math display="inline"><mrow><mi>η</mi><mo>=</mo><mn>0.01</mn></mrow></math>:</p>
+<div class="tw"><table class="d">
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>Old</th>
+<th>Gradient</th>
+<th>New</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Hidden 1 weights</td>
+<td><math display="inline"><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow></math></td>
+<td><math display="inline"><mrow><mo stretchy="true" form="prefix">(</mo><mo>−</mo><mn>1</mn><mo>,</mo><mspace width="0.222em"></mspace><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></math></td>
+<td><math display="inline"><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.01</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.52</mn><mo stretchy="true" form="postfix">)</mo></mrow></math></td>
+</tr>
+<tr class="even">
+<td>Hidden 1 bias</td>
+<td><math display="inline"><mn>0</mn></math></td>
+<td><math display="inline"><mrow><mo>−</mo><mn>1</mn></mrow></math></td>
+<td><math display="inline"><mn>0.01</mn></math></td>
+</tr>
+<tr class="odd">
+<td>Hidden 2 weights</td>
+<td><math display="inline"><mrow><mo stretchy="true" form="prefix">(</mo><mo>−</mo><mn>1</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></math></td>
+<td><math display="inline"><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></math></td>
+<td><math display="inline"><mrow><mo stretchy="true" form="prefix">(</mo><mo>−</mo><mn>1.02</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.96</mn><mo stretchy="true" form="postfix">)</mo></mrow></math></td>
+</tr>
+<tr class="even">
+<td>Hidden 2 bias</td>
+<td><math display="inline"><mn>0.5</mn></math></td>
+<td><math display="inline"><mn>2</mn></math></td>
+<td><math display="inline"><mn>0.48</mn></math></td>
+</tr>
+<tr class="odd">
+<td>Output weights</td>
+<td><math display="inline"><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.5</mn><mo>,</mo><mspace width="0.222em"></mspace><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></math></td>
+<td><math display="inline"><mrow><mo stretchy="true" form="prefix">(</mo><mo>−</mo><mn>4</mn><mo>,</mo><mspace width="0.222em"></mspace><mo>−</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></math></td>
+<td><math display="inline"><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.54</mn><mo>,</mo><mspace width="0.222em"></mspace><mo>−</mo><mn>0.97</mn><mo stretchy="true" form="postfix">)</mo></mrow></math></td>
+</tr>
+<tr class="even">
+<td>Output bias</td>
+<td><math display="inline"><mn>0.5</mn></math></td>
+<td><math display="inline"><mrow><mo>−</mo><mn>2</mn></mrow></math></td>
+<td><math display="inline"><mn>0.52</mn></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>Running the forward pass again with the new values gives <math display="inline"><mrow><mi>a</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2.06</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>1.38</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math> and <math display="inline"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>≈</mo><mn>0.294</mn></mrow></math>, so the loss has fallen from <math display="inline"><mn>1</mn></math> to about <math display="inline"><mn>0.499</mn></math>. Repeating this loop is all that “training a neural network” means.</p>
+<p><strong>A useful check.</strong> To test a hand-written backward pass, nudge one weight by a tiny <math display="inline"><mi>ϵ</mi></math> and compare <math display="inline"><mfrac displaystyle="true"><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>+</mo><mi>ϵ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>−</mo><mi>ϵ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>2</mn><mi>ϵ</mi></mrow></mfrac></math> with the gradient backpropagation gave. They should agree to several decimal places.</p>
+<h4 id="what-to-carry-forward">What to carry forward</h4>
+<ul>
+<li>A neuron is <math display="inline"><mrow><mi>a</mi><mo>=</mo><mi>φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>⋅</mo><mi>x</mi><mo>+</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math>; a layer is <math display="inline"><mrow><mi>a</mi><mo>=</mo><mi>φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>W</mi><mi>x</mi><mo>+</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math>.</li>
+<li>Nonlinear activations are what make depth useful; ReLU is the usual hidden-layer default.</li>
+<li>Forward propagation computes the prediction and stores every <math display="inline"><mi>z</mi></math> and <math display="inline"><mi>a</mi></math>.</li>
+<li>Backpropagation sends error signals backwards with the chain rule; gradient descent then updates every weight.</li>
+<li>Next: stack these layers into a full <strong>multilayer perceptron</strong> and train it on real data.</li>
+</ul>
+  <h3>Learning path</h3>
+  <p>Work through the topics in order. Tick a topic when you finish it; your progress stays in this browser.</p>
+  <div class="meter"><i id="fill"></i></div>
+  <div id="pc"></div>
+  <div id="groups"></div>
+</section>
+
+<section data-view="source" hidden>
+  <h2>Sources</h2>
+  <p class="lead">The papers and books behind the ideas in this guide.</p>
+  <ol class="refs">
+    <li>Rosenblatt, F. (1958). The perceptron: a probabilistic model for information storage and organization in the brain. <i>Psychological Review</i>, 65(6).</li>
+    <li>Rumelhart, D. E., Hinton, G. E., &amp; Williams, R. J. (1986). Learning representations by back-propagating errors. <i>Nature</i>, 323.</li>
+    <li>LeCun, Y., Bottou, L., Bengio, Y., &amp; Haffner, P. (1998). Gradient-based learning applied to document recognition. <i>Proceedings of the IEEE</i>, 86(11).</li>
+    <li>Hochreiter, S., &amp; Schmidhuber, J. (1997). Long short-term memory. <i>Neural Computation</i>, 9(8).</li>
+    <li>Kingma, D. P., &amp; Ba, J. (2014). Adam: a method for stochastic optimization. <a href="https://arxiv.org/abs/1412.6980">arXiv:1412.6980</a></li>
+    <li>Vaswani, A., et al. (2017). Attention is all you need. <a href="https://arxiv.org/abs/1706.03762">arXiv:1706.03762</a></li>
+    <li>Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). <i>Deep Learning</i>. MIT Press.</li>
+    <li>Nielsen, M. (2015). <i>Neural Networks and Deep Learning</i>. <a href="http://neuralnetworksanddeeplearning.com">neuralnetworksanddeeplearning.com</a></li>
+  </ol>
+</section>
+
+<section data-view="tools" hidden>
+  <h2>Tools</h2>
+  <p class="lead">Interactive simulations for the ideas in the tutorial. Each one is described below, with a short note on how it works. The same simulations also appear in the tutorial where they are first needed.</p>
+<h3 id="simulation-1-best-fit-line">Simulation 1: Best fit line</h3>
+<p>Hours studied against marks for five students. You place a straight line yourself, and the simulation scores it with the same loss and R² used in Part 1 (Sections 4 to 6).</p>
+<p><strong>How it works</strong></p>
+<ol type="1">
+<li>The line is <math display="inline"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>w</mi><mspace width="0.167em"></mspace><mi>x</mi><mo>+</mo><mi>b</mi></mrow></math>. The two sliders set the slope <math display="inline"><mi>w</mi></math> and the intercept <math display="inline"><mi>b</mi></math>.</li>
+<li>For each student, the pink segment is the residual <math display="inline"><mrow><msub><mi>e</mi><mi>i</mi></msub><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub></mrow></math>, the gap between the mark and the line.</li>
+<li>The panel adds up the errors: <math display="inline"><mrow><mi>S</mi><mi>S</mi><mi>E</mi><mo>=</mo><mo>∑</mo><msubsup><mi>e</mi><mi>i</mi><mn>2</mn></msubsup></mrow></math>, <math display="inline"><mrow><mi>M</mi><mi>S</mi><mi>E</mi><mo>=</mo><mi>S</mi><mi>S</mi><mi>E</mi><mi>/</mi><mi>n</mi></mrow></math> and <math display="inline"><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>−</mo><mi>S</mi><mi>S</mi><mi>E</mi><mi>/</mi><mi>S</mi><mi>S</mi><mi>T</mi></mrow></math>.</li>
+<li><strong>Mean line</strong> sets <math display="inline"><mrow><mi>w</mi><mo>=</mo><mn>0</mn></mrow></math> and <math display="inline"><mrow><mi>b</mi><mo>=</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover></mrow></math>, the “always guess the average” baseline, where <math display="inline"><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>0</mn></mrow></math>. <strong>Best fit</strong> jumps to the least-squares line, <math display="inline"><mrow><mi>w</mi><mo>=</mo><msub><mi>S</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mi>/</mi><msub><mi>S</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub></mrow></math> and <math display="inline"><mrow><mi>b</mi><mo>=</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo>−</mo><mi>w</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></mrow></math>, which has the lowest MSE any straight line can reach.</li>
+<li>The <em>student 5 mark</em> slider changes one data point, so you can watch a single outlier drag the best-fit line.</li>
+</ol>
+<p><strong>Try this:</strong> place a line by hand and see how close you get to the lowest possible MSE, then tick “show the best-fit line” to check.</p>
+<figure class="fig sim" data-sim="1">
+  <svg class="p" data-k="s1p" viewBox="0 0 480 310" role="img" aria-label="Hours studied against marks, with an adjustable line and residual segments"></svg>
+  <div class="row"><span>slope w</span><input data-k="s1w" type="range" min="-2" max="3" step="0.01" value="0"><span data-k="s1wv"></span></div>
+  <div class="row"><span>intercept b</span><input data-k="s1b" type="range" min="-2" max="8" step="0.01" value="0"><span data-k="s1bv"></span></div>
+  <div class="row"><span>student 5 mark</span><input data-k="s1y" type="range" min="0" max="10" step="0.1" value="5.5"><span data-k="s1yv"></span></div>
+  <div class="btns"><button class="sb" data-k="s1m">Mean line</button><button class="sb" data-k="s1o">Best fit</button><button class="sb" data-k="s1r">Reset</button><label class="chk"><input type="checkbox" data-k="s1c"> show the best-fit line</label></div>
+  <div class="stats"><div><b data-k="s1mse">–</b>MSE</div><div><b data-k="s1sse">–</b>SSE</div><div><b data-k="s1r2">–</b>R²</div><div><b data-k="s1best">–</b>lowest possible MSE</div></div>
+  <p class="rd" data-k="s1t"></p>
+</figure>
+<h3 id="simulation-2-learning-rate-lab">Simulation 2: Learning rate lab</h3>
+<p>Gradient descent finds the best line without a formula, by walking downhill on the loss. This lab shows the walk and lets you break it by changing the learning rate <math display="inline"><mi>η</mi></math> (Part 1, Section 7).</p>
+<p><strong>How it works</strong></p>
+<ol type="1">
+<li>Every point on the left map is a possible line, with slope <math display="inline"><mi>w</mi></math> across and intercept <math display="inline"><mi>b</mi></math> up. The contours join lines with equal loss, and the star is the best line.</li>
+<li><strong>Step</strong> measures the residuals, computes the two gradients <math display="inline"><mrow><mi>∂</mi><mi>L</mi><mi>/</mi><mi>∂</mi><mi>w</mi></mrow></math> and <math display="inline"><mrow><mi>∂</mi><mi>L</mi><mi>/</mi><mi>∂</mi><mi>b</mi></mrow></math>, and moves <math display="inline"><mrow><mi>w</mi><mo>←</mo><mi>w</mi><mo>−</mo><mi>η</mi><mspace width="0.167em"></mspace><mi>∂</mi><mi>L</mi><mi>/</mi><mi>∂</mi><mi>w</mi></mrow></math> and <math display="inline"><mrow><mi>b</mi><mo>←</mo><mi>b</mi><mo>−</mo><mi>η</mi><mspace width="0.167em"></mspace><mi>∂</mi><mi>L</mi><mi>/</mi><mi>∂</mi><mi>b</mi></mrow></math>. <strong>Run</strong> repeats this many times.</li>
+<li>The pink path is where the descent has been. The right plot shows the loss at every step on a log scale.</li>
+<li>The learning rate sets the stride. Too small crawls; around 0.05 is quick; above about 0.085 each step overshoots by more than it started and the loss explodes.</li>
+<li><strong>Centre the input</strong> subtracts the mean hours from <math display="inline"><mi>x</mi></math>. The long narrow valley becomes rounder, and the descent converges much faster. Clicking the map chooses a different start.</li>
+</ol>
+<p><strong>Try this:</strong> run with <math display="inline"><mrow><mi>η</mi><mo>=</mo><mn>0.01</mn></mrow></math>, reset, then try <math display="inline"><mrow><mi>η</mi><mo>=</mo><mn>0.09</mn></mrow></math>, then tick “centre the input” and run <math display="inline"><mrow><mi>η</mi><mo>=</mo><mn>0.1</mn></mrow></math>.</p>
+<figure class="fig sim" data-sim="2">
+  <div class="g2">
+    <div><div class="lw"><canvas data-k="s2c" width="360" height="252"></canvas><svg data-k="s2o" viewBox="0 0 360 252" role="img" aria-label="Loss landscape with the gradient descent path"></svg></div><div class="cap2">Loss landscape. Click to choose a start.</div></div>
+    <div><svg class="p" data-k="s2l" viewBox="0 0 360 252" role="img" aria-label="Loss at each step on a log scale"></svg><div class="cap2">Loss at each step (log scale)</div></div>
+  </div>
+  <div class="row"><span>learning rate η</span><input data-k="s2lr" type="range" min="0.001" max="0.12" step="0.001" value="0.01"><span data-k="s2lv"></span></div>
+  <div class="btns"><button class="sb" data-k="s2s">Step</button><button class="sb" data-k="s2g">Run</button><button class="sb" data-k="s2z">Reset</button><label class="chk"><input type="checkbox" data-k="s2x"> centre the input (x − 3)</label></div>
+  <div class="stats"><div><b data-k="s2n">0</b>steps</div><div><b data-k="s2w">–</b>w</div><div><b data-k="s2b">–</b>b</div><div><b data-k="s2L">–</b>loss</div></div>
+  <p class="rd" data-k="s2m"></p>
+</figure>
+<h3 id="simulation-3-matrix-view">Simulation 3: Matrix view</h3>
+<p>Section 8 of Part 1 written as live matrices. Every number is the one from the five-student example, and it updates as you change <math display="inline"><mi>b</mi></math> and <math display="inline"><mi>w</mi></math>.</p>
+<p><strong>How it works</strong></p>
+<ol type="1">
+<li><math display="inline"><mi>X</mi></math> has a column of ones and a column of hours; <math display="inline"><mi>w</mi></math> holds <math display="inline"><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>w</mi><mo stretchy="true" form="postfix">)</mo></mrow></math>.</li>
+<li>The product <math display="inline"><mrow><mi>X</mi><mi>w</mi></mrow></math> gives all five predictions at once.</li>
+<li><math display="inline"><mrow><mi>e</mi><mo>=</mo><mi>y</mi><mo>−</mo><mi>X</mi><mi>w</mi></mrow></math> is the error column, and <math display="inline"><mrow><msup><mi>e</mi><mi>T</mi></msup><mi>e</mi><mi>/</mi><mi>n</mi></mrow></math> is the MSE.</li>
+<li><math display="inline"><mrow><msup><mi>X</mi><mi>T</mi></msup><mi>e</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo>∑</mo><mi>e</mi><mo>,</mo><mspace width="0.222em"></mspace><mo>∑</mo><mi>x</mi><mi>e</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math> holds the two sums inside the gradient. Both reach zero at the best fit.</li>
+<li><strong>One gradient step</strong> applies <math display="inline"><mrow><mi>w</mi><mo>←</mo><mi>w</mi><mo>+</mo><mfrac><mrow><mn>2</mn><mi>η</mi></mrow><mi>n</mi></mfrac><msup><mi>X</mi><mi>T</mi></msup><mi>e</mi></mrow></math> with <math display="inline"><mrow><mi>η</mi><mo>=</mo><mn>0.02</mn></mrow></math>, the whole update as a single matrix line.</li>
+</ol>
+<p><strong>Try this:</strong> press <strong>Best fit</strong> and check that the last matrix is <math display="inline"><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></math>, then press <strong>Reset</strong> and use <strong>One gradient step</strong> repeatedly.</p>
+<figure class="fig sim" data-sim="3">
+  <div class="mxr"><div><div class="mc">X</div><div data-k="mX"></div></div><span class="op">×</span><div><div class="mc">w = (b, w)</div><div data-k="mW"></div></div><span class="op">=</span><div><div class="mc">Xw (predictions)</div><div data-k="mP"></div></div></div>
+  <div class="mxr"><div><div class="mc">y</div><div data-k="mY"></div></div><span class="op">−</span><div><div class="mc">Xw</div><div data-k="mQ"></div></div><span class="op">=</span><div><div class="mc">e (errors)</div><div data-k="mE"></div></div></div>
+  <div class="mxr"><div><div class="mc">Xᵀ</div><div data-k="mT"></div></div><span class="op">×</span><div><div class="mc">e</div><div data-k="mF"></div></div><span class="op">=</span><div><div class="mc">Xᵀe = (Σe, Σxe)</div><div data-k="mG"></div></div></div>
+  <div class="row"><span>intercept b</span><input data-k="s3b" type="range" min="-2" max="8" step="0.01" value="0"><span data-k="s3bv"></span></div>
+  <div class="row"><span>slope w</span><input data-k="s3w" type="range" min="-2" max="3" step="0.01" value="0"><span data-k="s3wv"></span></div>
+  <div class="btns"><button class="sb" data-k="s3o">Best fit</button><button class="sb" data-k="s3r">Reset</button><button class="sb" data-k="s3s">One gradient step</button></div>
+  <div class="stats"><div><b data-k="s3m">–</b>MSE = eᵀe / n</div><div><b data-k="s3a">–</b>Σe</div><div><b data-k="s3c">–</b>Σxe</div></div>
+  <p class="rd" data-k="s3t"></p>
+</figure>
+  <div hidden id="neuron-later">
+  <h3>Neuron playground</h3>
+  <p>Change the weights, the bias and the activation function, and watch the output respond.</p>
+  <figure class="fig">
+    <div aria-label="Single neuron playground">
+      <div class="row fixed"><span>x1</span><span>1.0</span><span></span></div>
+      <div class="row"><span>weight w1</span><input id="w1" type="range" min="-3" max="3" step="0.1" value="1.2"><span id="w1v"></span></div>
+      <div class="row fixed"><span>x2</span><span>0.5</span><span></span></div>
+      <div class="row"><span>weight w2</span><input id="w2" type="range" min="-3" max="3" step="0.1" value="-0.8"><span id="w2v"></span></div>
+      <div class="row"><span>bias b</span><input id="b" type="range" min="-3" max="3" step="0.1" value="0.3"><span id="bv"></span></div>
+      <div class="row"><span>activation f</span><select id="act"><option value="sigmoid">sigmoid</option><option value="tanh">tanh</option><option value="relu">ReLU</option></select><span></span></div>
+      <svg class="plot" viewBox="0 0 300 130" role="img" aria-label="Activation curve with the current sum marked"><line class="axis" x1="0" y1="65" x2="300" y2="65"/><line class="axis" x1="150" y1="0" x2="150" y2="130"/><path id="curve" class="curve"/><circle id="dot" class="dot" r="6"/></svg>
+      <div class="res"><b id="y">y = 0.00</b><span id="eq"></span></div>
+    </div>
+    <figcaption><b>Figure 1.</b> A single neuron. The marked point is the sum z on the activation curve; its height is the output y.</figcaption>
+  </figure>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+  var root=document.documentElement,btn=document.getElementById('theme'),$=function(i){return document.getElementById(i)};
+  var REPO=''; // paste the repository URL here
+  $('repo').onclick=function(e){if(REPO){this.href=REPO}else{e.preventDefault()}};
+  function dark(){var t=root.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+  try{var s=localStorage.getItem('nn-theme');if(s)root.setAttribute('data-theme',s)}catch(e){}
+  function sync(){btn.setAttribute('aria-checked',String(dark()))}
+  sync();
+  btn.onclick=function(){var n=dark()?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('nn-theme',n)}catch(e){}sync()};
+
+  var V=['home','tutorial','source','tools'];
+  function route(){
+    var h=(location.hash||'#home').slice(1);if(V.indexOf(h)<0)h='home';
+    document.querySelectorAll('[data-view]').forEach(function(e){e.hidden=e.getAttribute('data-view')!==h});
+    document.querySelectorAll('#nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-v')===h)});
+    window.scrollTo(0,0);
+    if(h==='home'){var hs=document.querySelector('[data-view=home]');hs.classList.remove('play');void hs.offsetWidth;hs.classList.add('play')}reveal(h);
+  }
+  window.addEventListener('hashchange',route);
+
+  var F={sigmoid:function(z){return 1/(1+Math.exp(-z))},tanh:Math.tanh,relu:function(z){return Math.max(0,z)}};
+  var R={sigmoid:[0,1],tanh:[-1,1],relu:[0,3]};
+  function draw(){
+    var w1=+$('w1').value,w2=+$('w2').value,b=+$('b').value,a=$('act').value,f=F[a];
+    $('w1v').textContent=w1.toFixed(1);$('w2v').textContent=w2.toFixed(1);$('bv').textContent=b.toFixed(1);
+    var z=w1+w2*0.5+b,y=f(z);
+    $('y').textContent='y = '+y.toFixed(2);
+    $('eq').textContent='z = '+w1.toFixed(1)+'·1.0 + '+w2.toFixed(1)+'·0.5 + '+b.toFixed(1)+' = '+z.toFixed(2);
+    var lo=R[a][0],hi=R[a][1],d='';
+    function X(v){return (v+6)/12*300}
+    function Y(v){var c=Math.max(lo-.1,Math.min(hi+.1,v));return 120-(c-lo+.1)/(hi-lo+.2)*110}
+    for(var v=-6;v<=6.01;v+=.25)d+=(d?'L':'M')+X(v).toFixed(1)+' '+Y(f(v)).toFixed(1);
+    $('curve').setAttribute('d',d);
+    $('dot').setAttribute('cx',X(Math.max(-6,Math.min(6,z))));$('dot').setAttribute('cy',Y(y));
+  }
+  ['w1','w2','b','act'].forEach(function(i){$(i).addEventListener('input',draw)});draw();
+
+  var G=[
+   ['Foundations',[
+    ['Linear regression','Fit a line to data and see what “learning” means.','foundations/linear-regression'],
+    ['Loss functions','Measure how wrong a prediction is with a single number.','foundations/loss-functions'],
+    ['Gradient descent','Improve step by step by walking downhill on the loss.','foundations/gradient-descent']]],
+   ['Neural networks',[
+    ['Artificial neurons','Weighted inputs, a bias and an output.','neural-networks/artificial-neurons'],
+    ['Activation functions','Why networks need curves, and when to use each.','neural-networks/activation-functions'],
+    ['Forward propagation','Pass an input through the layers to get a prediction.','neural-networks/forward-propagation'],
+    ['Backpropagation','Send the error backwards to update every weight.','neural-networks/backpropagation']]],
+   ['Architectures',[
+    ['MLP','Stacked fully connected layers, the classic network.','architectures/mlp'],
+    ['CNN','Filters that scan images for patterns.','architectures/cnn'],
+    ['RNN','Networks with memory for sequences.','architectures/rnn'],
+    ['LSTM','Gates that keep or forget information over long sequences.','architectures/lstm'],
+    ['Transformers','Attention lets every token look at every other token.','architectures/transformers']]]
+  ];
+  var total=0,done={},boxes=[],host=$('groups');
+  try{done=JSON.parse(localStorage.getItem('nn-done')||'{}')}catch(e){done={}}
+  G.forEach(function(g){
+    var h=document.createElement('h3');h.textContent=g[0];host.appendChild(h);
+    var ul=document.createElement('ul');ul.className='t';
+    g[1].forEach(function(t){
+      total++;
+      var li=document.createElement('li'),l=document.createElement('label'),c=document.createElement('input');
+      c.type='checkbox';c.checked=!!done[t[2]];
+      c.onchange=function(){if(c.checked)done[t[2]]=1;else delete done[t[2]];try{localStorage.setItem('nn-done',JSON.stringify(done))}catch(e){}count()};
+      var d=document.createElement('div');d.innerHTML='<b>'+t[0]+'.</b> <span>'+t[1]+' <code>'+t[2]+'/</code></span>';
+      l.appendChild(c);l.appendChild(d);li.appendChild(l);ul.appendChild(li);boxes.push(c);
+    });
+    host.appendChild(ul);
+  });
+  function count(){
+    var n=boxes.filter(function(c){return c.checked}).length;
+    $('fill').style.width=(n/total*100)+'%';
+    $('pc').textContent=n+' of '+total+' topics done';
+  }
+  count();
+  var io=null,first=true,base=0;
+  if('IntersectionObserver' in window){io=new IntersectionObserver(function(es){var k=0;es.forEach(function(e){if(e.isIntersecting&&!e.target.classList.contains('in')){e.target.style.setProperty('--d',((first?base:0)+k*.12).toFixed(2)+'s');k++;e.target.classList.add('in');io.unobserve(e.target)}});if(k)first=false},{threshold:.05})}
+  document.querySelectorAll('main section[data-view]').forEach(function(sec){
+    var kids=Array.prototype.slice.call(sec.children),g=null,body=false;
+    kids.forEach(function(el){
+      var t=el.tagName;
+      if(el.classList.contains('title')||t==='HR'){g=null;return}
+      if(t==='FOOTER'){el.classList.add('tx');g=null;return}
+      if(!g||t==='H2'||(t==='H3'&&body)){g=document.createElement('div');g.className='blk tx';sec.insertBefore(g,el);body=false}
+      g.appendChild(el);
+      if(t!=='H2'&&t!=='H3')body=true;
+    });
+  });
+  function reveal(h){
+    var v=document.querySelector('[data-view='+h+']');first=true;base=h==='home'?1.1:.05;
+    v.querySelectorAll('.tx').forEach(function(e){e.classList.remove('in');e.style.removeProperty('--d');if(io)io.observe(e);else e.classList.add('in')});
+  }
+  route();
+})();
+</script>
+<script>
+(function(){
+var uid=0;function lk(r){return function(k){return r.querySelector('[data-k="'+k+'"]')}}
+var X0=[1,2,3,4,5],Y0=[2.2,2.8,4.5,3.7,5.5],N=5;
+function sum(a){return a.reduce(function(p,c){return p+c},0)}
+function ols(xs,ys){var xm=sum(xs)/N,ym=sum(ys)/N,sxy=0,sxx=0,syy=0;xs.forEach(function(x,i){sxy+=(x-xm)*(ys[i]-ym);sxx+=(x-xm)*(x-xm);syy+=(ys[i]-ym)*(ys[i]-ym)});var w=sxy/sxx;return{w:w,b:ym-w*xm,syy:syy,ym:ym}}
+function loss(xs,ys,w,b){var s=0;xs.forEach(function(x,i){var e=ys[i]-(w*x+b);s+=e*e});return s/N}
+function f2(v){return v.toFixed(2)}
+
+/* Simulation 1: fit the line yourself */
+function sim1(root){
+  var $=lk(root),u=++uid,ys=Y0.slice(),w=0,b=0,svg=$('s1p');
+  function PX(x){return 46+x/6*420}function PY(y){return 270-y/10*250}
+  function sync(){$('s1w').value=w;$('s1b').value=b;$('s1y').value=ys[4]}
+  function draw(){
+    var o=ols(X0,ys),L=loss(X0,ys,w,b),sse=L*N,i,h='<defs><clipPath id="s1k'+u+'"><rect x="46" y="20" width="420" height="250"/></clipPath></defs>';
+    for(i=0;i<=6;i++)h+='<line class="axis" x1="'+PX(i)+'" x2="'+PX(i)+'" y1="20" y2="270"/><text class="stk" x="'+PX(i)+'" y="286" text-anchor="middle">'+i+'</text>';
+    for(i=0;i<=10;i+=2)h+='<line class="axis" x1="46" x2="466" y1="'+PY(i)+'" y2="'+PY(i)+'"/><text class="stk" x="40" y="'+(PY(i)+3)+'" text-anchor="end">'+i+'</text>';
+    h+='<text class="stk" x="256" y="304" text-anchor="middle">Hours studied</text><text class="stk" transform="translate(11 145) rotate(-90)" text-anchor="middle">Mark out of 10</text><g clip-path="url(#s1k'+u+')">';
+    if($('s1c').checked)h+='<line class="sols" x1="'+PX(0)+'" y1="'+PY(o.b)+'" x2="'+PX(6)+'" y2="'+PY(o.w*6+o.b)+'"/>';
+    X0.forEach(function(x,k){h+='<line class="sres" x1="'+PX(x)+'" x2="'+PX(x)+'" y1="'+PY(ys[k])+'" y2="'+PY(w*x+b)+'"/>'});
+    h+='<line class="sline" x1="'+PX(0)+'" y1="'+PY(b)+'" x2="'+PX(6)+'" y2="'+PY(w*6+b)+'"/></g>';
+    X0.forEach(function(x,k){h+='<circle class="dot" cx="'+PX(x)+'" cy="'+PY(ys[k])+'" r="5.5"/>'});
+    svg.innerHTML=h;
+    $('s1wv').textContent=f2(w);$('s1bv').textContent=f2(b);$('s1yv').textContent=ys[4].toFixed(1);
+    $('s1mse').textContent=f2(L);$('s1sse').textContent=f2(sse);$('s1r2').textContent=f2(1-sse/o.syy);$('s1best').textContent=f2(loss(X0,ys,o.w,o.b));
+    $('s1t').textContent='Slope '+f2(w)+': each extra hour is associated with '+(w<0?'−':'+')+f2(Math.abs(w))+' marks. At 0 hours the line gives '+f2(b)+'.';
+  }
+  $('s1w').oninput=function(){w=+this.value;draw()};
+  $('s1b').oninput=function(){b=+this.value;draw()};
+  $('s1y').oninput=function(){ys[4]=+this.value;draw()};
+  $('s1c').onchange=draw;
+  $('s1m').onclick=function(){w=0;b=ols(X0,ys).ym;sync();draw()};
+  $('s1o').onclick=function(){var o=ols(X0,ys);w=o.w;b=o.b;sync();draw()};
+  $('s1r').onclick=function(){ys=Y0.slice();w=0;b=0;sync();draw()};
+  draw();
+}
+
+/* Simulation 2: gradient descent on the loss landscape */
+function sim2(root){
+  var $=lk(root);var cv=$('s2c'),ctx=cv.getContext('2d'),ov=$('s2o'),lc=$('s2l'),CW=360,CH=252,WR=[-0.5,1.6],BR=[-1,6];
+  var cx=false,lr=0.01,path=[],start=[0,0],timer=null,dead=false;
+  function xs(){return cx?X0.map(function(x){return x-3}):X0}
+  function mw(w){return (w-WR[0])/(WR[1]-WR[0])*CW}
+  function mb(b){return CH-(b-BR[0])/(BR[1]-BR[0])*CH}
+  function cl(v){return Math.max(-5e3,Math.min(5e3,v))}
+  function L0(w,b){return loss(xs(),Y0,w,b)}
+  function hex(h){h=h.trim().replace('#','');if(h.length===3)h=h.replace(/(.)/g,'$1$1');return[0,2,4].map(function(i){return parseInt(h.substr(i,2),16)})}
+  function paint(){
+    var cs=getComputedStyle(document.documentElement),bg=hex(cs.getPropertyValue('--bg')),ac=hex(cs.getPropertyValue('--accent'));
+    var img=ctx.createImageData(CW,CH),x=xs(),G=new Float32Array(CW*CH),p,q,k,c,t,a,L,ln;
+    for(q=0;q<CH;q++)for(p=0;p<CW;p++)G[q*CW+p]=Math.log(L0(WR[0]+p/CW*(WR[1]-WR[0]),BR[0]+(CH-q)/CH*(BR[1]-BR[0])))/Math.LN2;
+    for(q=0;q<CH;q++)for(p=0;p<CW;p++){
+      k=q*CW+p;L=G[k];t=Math.max(0,Math.min(1,(L+2)/8));a=.06+.4*t;
+      ln=(p<CW-1&&Math.floor(L)!==Math.floor(G[k+1]))||(q<CH-1&&Math.floor(L)!==Math.floor(G[k+CW]));
+      if(ln)a=.85;
+      for(c=0;c<3;c++)img.data[k*4+c]=Math.round(bg[c]*(1-a)+ac[c]*a);
+      img.data[k*4+3]=255;
+    }
+    ctx.putImageData(img,0,0);
+  }
+  function stop(){if(timer){clearInterval(timer);timer=null}$('s2g').textContent='Run'}
+  function step(){
+    if(dead)return;
+    var q=path[path.length-1],w=q[0],b=q[1],x=xs(),gw=0,gb=0,L;
+    x.forEach(function(xi,i){var e=Y0[i]-(w*xi+b);gw+=-2*xi*e/N;gb+=-2*e/N});
+    w-=lr*gw;b-=lr*gb;L=L0(w,b);path.push([w,b,L]);
+    if(!isFinite(L)||L>1e8){dead=true;stop();$('s2m').textContent='Diverged: each step overshoots by more than it started. Lower the learning rate and press Reset.'}
+  }
+  function render(){
+    var opt=ols(xs(),Y0),last=path[path.length-1],n=path.length,i,h='',lh='',mx=Math.max(60,n-1),st=Math.ceil(n/400),pts=[];
+    h+='<text class="stk" x="354" y="244" text-anchor="end">slope w →</text><text class="stk" x="6" y="12">↑ intercept b</text>';
+    h+='<polyline fill="none" stroke="var(--res)" stroke-width="1.6" points="'+path.map(function(p){return cl(mw(p[0])).toFixed(1)+','+cl(mb(p[1])).toFixed(1)}).join(' ')+'"/>';
+    h+='<circle cx="'+mw(start[0])+'" cy="'+mb(start[1])+'" r="4" fill="var(--ink)"/><text class="star" x="'+mw(opt.w)+'" y="'+(mb(opt.b)+6)+'" text-anchor="middle">★</text>';
+    h+='<circle cx="'+cl(mw(last[0]))+'" cy="'+cl(mb(last[1]))+'" r="4.5" fill="var(--res)"/>';
+    ov.innerHTML=h;
+    function ly(v){return 222-(Math.min(4,Math.log10(Math.max(v,0.1)))+1)/5*208}
+    for(i=-1;i<=4;i++)lh+='<line class="axis" x1="42" x2="352" y1="'+ly(Math.pow(10,i))+'" y2="'+ly(Math.pow(10,i))+'"/><text class="stk" x="38" y="'+(ly(Math.pow(10,i))+3)+'" text-anchor="end">'+(i<0?'0.1':i<4?Math.pow(10,i):'10k')+'</text>';
+    lh+='<text class="stk" x="42" y="240">0</text><text class="stk" x="352" y="240" text-anchor="end">step '+mx+'</text>';
+    path.forEach(function(p,k){if(k%st===0||k===n-1)pts.push((42+k/mx*310).toFixed(1)+','+ly(p[2]).toFixed(1))});
+    lh+='<polyline class="sline" points="'+pts.join(' ')+'"/>';
+    lc.innerHTML=lh;
+    $('s2n').textContent=n-1;$('s2w').textContent=Math.abs(last[0])<1e4?f2(last[0]):'∞';$('s2b').textContent=Math.abs(last[1])<1e4?f2(last[1]):'∞';
+    $('s2L').textContent=last[2]<1e4?f2(last[2]):last[2].toExponential(1);
+  }
+  function reset(w,b){stop();dead=false;start=[w,b];path=[[w,b,L0(w,b)]];$('s2m').textContent='Press Run to watch gradient descent, or Step to move one step at a time.';render()}
+  $('s2lr').oninput=function(){lr=+this.value;$('s2lv').textContent=lr.toFixed(3)};
+  $('s2s').onclick=function(){stop();step();render()};
+  $('s2g').onclick=function(){if(timer){stop();return}if(dead)return;$('s2g').textContent='Pause';timer=setInterval(function(){for(var i=0;i<10;i++)step();render();if(path.length>20000)stop()},50)};
+  $('s2z').onclick=function(){reset(0,0)};
+  $('s2x').onchange=function(){cx=this.checked;paint();reset(start[0],start[1])};
+  ov.onclick=function(e){var r=ov.getBoundingClientRect();reset(WR[0]+(e.clientX-r.left)/r.width*(WR[1]-WR[0]),BR[0]+(1-(e.clientY-r.top)/r.height)*(BR[1]-BR[0]))};
+  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paint)}catch(e){}
+  $('s2lv').textContent=lr.toFixed(3);paint();reset(0,0);
+}
+
+/* Simulation 3: matrix view */
+function sim3(root){
+  var $=lk(root),b=0,w=0,eta=0.02,G=[0,0];
+  function M(rows){return '<table class="mx"><tbody>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>'}
+  function col(a,d){return a.map(function(v){return [v.toFixed(d)]})}
+  function sync(){$('s3b').value=b;$('s3w').value=w}
+  function draw(){
+    var p=X0.map(function(x){return b+w*x}),e=Y0.map(function(y,i){return y-p[i]}),se=sum(e),sx=sum(e.map(function(v,i){return v*X0[i]})),sse=sum(e.map(function(v){return v*v}));
+    G=[se,sx];
+    $('mX').innerHTML=M(X0.map(function(x){return [1,x]}));$('mW').innerHTML=M([[f2(b)],[f2(w)]]);
+    $('mP').innerHTML=M(col(p,2));$('mQ').innerHTML=M(col(p,2));$('mY').innerHTML=M(col(Y0,1));$('mE').innerHTML=M(col(e,2));
+    $('mT').innerHTML=M([[1,1,1,1,1],X0]);$('mF').innerHTML=M(col(e,2));$('mG').innerHTML=M([[f2(se)],[f2(sx)]]);
+    $('s3bv').textContent=f2(b);$('s3wv').textContent=f2(w);$('s3m').textContent=f2(sse/N);$('s3a').textContent=f2(se);$('s3c').textContent=f2(sx);
+    $('s3t').textContent='One gradient step (η = 0.02) changes b by '+f2(2*eta/N*se)+' and w by '+f2(2*eta/N*sx)+'.';
+  }
+  $('s3b').oninput=function(){b=+this.value;draw()};
+  $('s3w').oninput=function(){w=+this.value;draw()};
+  $('s3o').onclick=function(){var o=ols(X0,Y0);b=o.b;w=o.w;sync();draw()};
+  $('s3r').onclick=function(){b=0;w=0;sync();draw()};
+  $('s3s').onclick=function(){b+=2*eta/N*G[0];w+=2*eta/N*G[1];sync();draw()};
+  draw();
+}
+var qa=document.querySelectorAll('[data-sim]'),qi,fn={1:sim1,2:sim2,3:sim3};
+for(qi=0;qi<qa.length;qi++)fn[qa[qi].getAttribute('data-sim')](qa[qi]);
+})();
+
+</script>
+</body>
+</html>
